@@ -355,7 +355,7 @@
 })();
 // CRPM 1-Time Registration, Security PIN Gate & Notifications
 (function () {
-  const CHURCH_PIN = "2026"; // <-- Change this to your secret access PIN
+  const CHURCH_PIN = "2027"; // <-- Change this to your secret access PIN
   const AUTH_KEY = "crpm_registered_user";
   const NOTIF_DATE_KEY = "crpm_last_notif_date";
 
