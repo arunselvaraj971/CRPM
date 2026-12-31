@@ -569,36 +569,68 @@
     host.appendChild(btn);
   }
 
+  const REFORMED_DEVOTIONS = [
+    {
+      title: "Grace Sufficient for Every Day",
+      scripture: "2 Corinthians 12:9",
+      scholar: "Charles H. Spurgeon",
+      book: "Faith's Checkbook",
+      body: "Our weakness never stops Christ from working; instead, it creates room for His power to rest on us. Whatever burden today brings, ask for steady trust rather than trying to carry it in your own strength.",
+      prayer: "Lord, teach me to depend on Your grace today rather than my own strength. Amen."
+    },
+    {
+      title: "Resting in God's Sovereignty",
+      scripture: "Romans 8:28",
+      scholar: "Thomas Watson",
+      book: "All Things for Good",
+      body: "God weaves even difficult seasons into the good of those who love Him. When circumstances feel confusing, remember that nothing falls outside His wise, fatherly governance.",
+      prayer: "Father, steady my heart to trust Your wisdom even when I cannot see the full picture. Amen."
+    },
+    {
+      title: "Keeping Watch Over the Heart",
+      scripture: "Proverbs 4:23",
+      scholar: "John Flavel",
+      book: "Keeping the Heart",
+      body: "Our words and choices flow out of what we treasure inwardly. Slow down today to guard your thoughts with Scripture, humility, and quick repentance.",
+      prayer: "Lord, guard my heart and direct my affections toward Christ today. Amen."
+    },
+    {
+      title: "The Unchanging Mercy of God",
+      scripture: "Lamentations 3:22-23",
+      scholar: "A. W. Pink",
+      book: "The Attributes of God",
+      body: "Because God does not change, His mercies do not run dry with our failures. Each morning is a fresh reminder to walk in humble gratitude and renewed obedience.",
+      prayer: "Gracious God, thank You for Your faithful mercy that greets me anew this morning. Amen."
+    }
+  ];
+
+  function renderDailyDevotion() {
+    if (document.getElementById("crpm-daily-devotion")) return;
+    const host = document.getElementById("appMain") || document.querySelector("main") || document.body;
+    if (!host) return;
+
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - start) / 86400000);
+    const d = REFORMED_DEVOTIONS[dayOfYear % REFORMED_DEVOTIONS.length];
+
+    const card = document.createElement("section");
+    card.id = "crpm-daily-devotion";
+    card.className = "my-4 p-4 rounded-xl border border-amber-500/30 bg-slate-900/90 text-slate-100 space-y-2";
+    card.innerHTML =
+      '<div class="text-xs font-semibold uppercase tracking-wide text-amber-400">Daily Reformed Devotion</div>' +
+      '<h3 class="text-lg font-bold text-white">' + d.title + '</h3>' +
+      '<div class="text-xs text-slate-300">' + d.scripture + ' &bull; ' + d.scholar + ' (<em>' + d.book + '</em>)</div>' +
+      '<p class="text-sm leading-relaxed text-slate-200">' + d.body + '</p>' +
+      '<p class="text-xs italic text-amber-200/90 pt-1">Prayer: ' + d.prayer + '</p>';
+
+    host.prepend(card);
+  }
   function runSync() {
     mountAdminToggle();
     removeSevenDayPlan();
     renameBibleQuiz();
     applyRolePermissions();
+    renderDailyDevotion();
   }
-let syncing = false;
-let timer = null;
-
-function scheduleSync() {
-  if (syncing || timer) return;
-  timer = setTimeout(() => {
-    timer = null;
-    syncing = true;
-    try {
-      runSync();
-    } finally {
-      syncing = false;
-    }
-  }, 150);
-}
-
-const obs = new MutationObserver(scheduleSync);
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    scheduleSync();
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-} else {
-  scheduleSync();
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-}
   })();
