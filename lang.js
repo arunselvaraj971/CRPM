@@ -353,3 +353,150 @@
     init();
   }
 })();
+// CRPM 1-Time Registration, Security PIN Gate & Notifications
+(function () {
+  const CHURCH_PIN = "2026"; // <-- Change this to your secret access PIN
+  const AUTH_KEY = "crpm_registered_user";
+  const NOTIF_DATE_KEY = "crpm_last_notif_date";
+
+  function getUser() {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showNotification(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then((reg) => {
+          reg.showNotification(title, {
+            body,
+            icon: "./icon-192.png",
+            badge: "./icon-192.png",
+          });
+        });
+      } else {
+        new Notification(title, { body, icon: "./icon-192.png" });
+      }
+    } catch (e) {
+      new Notification(title, { body });
+    }
+  }
+
+  function checkDailyDevotionReminder() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem(NOTIF_DATE_KEY) === today) return;
+
+    localStorage.setItem(NOTIF_DATE_KEY, today);
+    const isHi = document.documentElement.lang === "hi";
+    showNotification(
+      isHi ? "CRPM दैनिक भक्ति-वचन" : "CRPM Daily Devotion",
+      isHi
+        ? "आज का रिफॉर्म्ड भक्ति-वचन और बाइबल क्विज़ तैयार है।"
+        : "Today's Reformed devotion and Bible quiz are ready."
+    );
+  }
+
+  function buildGate() {
+    if (getUser()) {
+      checkDailyDevotionReminder();
+      return;
+    }
+
+    const isHi = (localStorage.getItem("crpm_lang") || "en") === "hi";
+    const overlay = document.createElement("div");
+    overlay.id = "crpm-auth-gate";
+    overlay.style.cssText = `
+      position: fixed; inset: 0; z-index: 99999;
+      background: rgba(12, 18, 28, 0.94); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+    `;
+
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:380px;background:#fff;color:#141d2b;border-radius:1rem;padding:1.5rem;border:1px solid rgba(180,140,70,0.45);box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+        <h2 style="margin:0 0 0.25rem;font-size:1.3rem;font-weight:700;">
+          ${isHi ? "CRPM प्रवेश पंजीकरण" : "CRPM Access Registration"}
+        </h2>
+        <p style="margin:0 0 1rem;font-size:0.88rem;opacity:0.75;">
+          ${isHi
+            ? "ऐप खोलने के लिए अपना नाम और सुरक्षा पिन एक बार दर्ज करें।"
+            : "Enter your name and the security PIN once to unlock the app."}
+        </p>
+
+        <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.25rem;">
+          ${isHi ? "पूरा नाम" : "Full Name"}
+        </label>
+        <input id="crpm-reg-name" type="text" placeholder="${isHi ? "आपका नाम" : "Your name"}"
+          style="width:100%;box-sizing:border-box;padding:0.6rem 0.75rem;margin-bottom:0.85rem;border-radius:0.5rem;border:1px solid #cbd5e1;font-size:0.95rem;" />
+
+        <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.25rem;">
+          ${isHi ? "सुरक्षा पिन" : "Security PIN"}
+        </label>
+        <input id="crpm-reg-pin" type="password" inputmode="numeric" placeholder="••••"
+          style="width:100%;box-sizing:border-box;padding:0.6rem 0.75rem;margin-bottom:0.85rem;border-radius:0.5rem;border:1px solid #cbd5e1;font-size:0.95rem;letter-spacing:0.2em;" />
+
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;margin-bottom:1rem;cursor:pointer;">
+          <input id="crpm-reg-notif" type="checkbox" checked />
+          ${isHi ? "दैनिक भक्ति-वचन और सूचनाएँ प्राप्त करें" : "Receive daily devotion & announcement notifications"}
+        </label>
+
+        <p id="crpm-reg-err" style="color:#dc2626;font-size:0.82rem;margin:0 0 0.75rem;min-height:1rem;"></p>
+
+        <button id="crpm-reg-submit" type="button"
+          style="width:100%;padding:0.7rem;border:none;border-radius:0.6rem;background:#141d2b;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">
+          ${isHi ? "पंजीकरण करें और खोलें" : "Register & Unlock"}
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
+
+    document.getElementById("crpm-reg-submit").addEventListener("click", async () => {
+      const name = (document.getElementById("crpm-reg-name").value || "").trim();
+      const pin = (document.getElementById("crpm-reg-pin").value || "").trim();
+      const wantNotif = document.getElementById("crpm-reg-notif").checked;
+      const err = document.getElementById("crpm-reg-err");
+
+      if (!name) {
+        err.textContent = isHi ? "कृपया अपना नाम दर्ज करें।" : "Please enter your name.";
+        return;
+      }
+      if (pin !== CHURCH_PIN) {
+        err.textContent = isHi ? "गलत सुरक्षा पिन। कृपया पुनः प्रयास करें।" : "Incorrect security PIN. Please try again.";
+        return;
+      }
+
+      localStorage.setItem(
+        AUTH_KEY,
+        JSON.stringify({ name, registeredAt: new Date().toISOString() })
+      );
+
+      if (wantNotif && "Notification" in window && Notification.permission === "default") {
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm === "granted") {
+            showNotification(
+              isHi ? `स्वागत है, ${name}!` : `Welcome, ${name}!`,
+              isHi ? "CRPM सूचनाएँ चालू कर दी गई हैं।" : "CRPM notifications are now enabled."
+            );
+          }
+        } catch (e) {}
+      }
+
+      overlay.remove();
+      document.body.style.overflow = "";
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", buildGate);
+  } else {
+    buildGate();
+  }
+})();
