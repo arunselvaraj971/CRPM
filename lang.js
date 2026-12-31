@@ -600,3 +600,4 @@ if (document.readyState === "loading") {
   scheduleSync();
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 }
+  })();
