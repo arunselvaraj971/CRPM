@@ -499,4 +499,91 @@
   } else {
     buildGate();
   }
+  // CRPM Admin Toggle, Role Permissions, 7-Day Plan Removal & Quiz Rename
+(function () {
+  const ADMIN_PIN = "Jer29:11";
+  const ADMIN_KEY = "crpm_is_admin";
+
+  function isAdmin() {
+    return localStorage.getItem(ADMIN_KEY) === "true";
+  }
+
+  function applyRolePermissions() {
+    const admin = isAdmin();
+    document.querySelectorAll("[data-addslot], [data-delphoto], [data-delpr], [data-ans]").forEach((el) => {
+      el.classList.toggle("hidden", !admin);
+    });
+    document.querySelectorAll("button, a, label").forEach((el) => {
+      const t = (el.textContent || "").trim().toLowerCase();
+      if (t.includes("add photo") || t.includes("add devotion") || t.includes("add upcoming event")) {
+        el.classList.toggle("hidden", !admin);
+      }
+    });
+    const btn = document.getElementById("crpm-admin-toggle");
+    if (btn) {
+      btn.textContent = admin ? "Admin: ON (Logout)" : "Admin Login";
+    }
+  }
+
+  function removeSevenDayPlan() {
+    document.querySelectorAll("h1, h2, h3, h4, section, div").forEach((el) => {
+      if (el.children.length <= 4 && /7-day morning & evening plan/i.test(el.textContent || "")) {
+        const card = el.closest("section") || el.parentElement;
+        if (card && card.id !== "appMain") card.remove();
+      }
+    });
+  }
+
+  function renameBibleQuiz() {
+    document.querySelectorAll("h1, h2, h3, h4, button, span, a").forEach((el) => {
+      if (el.children.length === 0 && /unlimited bible quiz/i.test(el.textContent || "")) {
+        el.textContent = "Bible Quiz";
+      }
+    });
+  }
+
+  function mountAdminToggle() {
+    if (document.getElementById("crpm-admin-toggle")) return;
+    const host = document.getElementById("desktopNav") || document.querySelector("header");
+    if (!host) return;
+
+    const btn = document.createElement("button");
+    btn.id = "crpm-admin-toggle";
+    btn.type = "button";
+    btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500/50 bg-slate-900 text-amber-300";
+    btn.addEventListener("click", () => {
+      if (isAdmin()) {
+        localStorage.removeItem(ADMIN_KEY);
+        applyRolePermissions();
+        return;
+      }
+      const pin = prompt("Enter Admin PIN:");
+      if (pin !== null && pin.trim().toLowerCase() === ADMIN_PIN.toLowerCase()) {
+        localStorage.setItem(ADMIN_KEY, "true");
+        applyRolePermissions();
+      } else if (pin !== null) {
+        alert("Incorrect Admin PIN.");
+      }
+    });
+    host.appendChild(btn);
+  }
+
+  function runSync() {
+    mountAdminToggle();
+    removeSevenDayPlan();
+    renameBibleQuiz();
+    applyRolePermissions();
+  }
+
+  const obs = new MutationObserver(runSync);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      runSync();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  } else {
+    runSync();
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  }
+})();
 })();
