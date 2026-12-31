@@ -633,4 +633,30 @@
     applyRolePermissions();
     renderDailyDevotion();
   }
+  let syncing = false;
+  let timer = null;
+
+  function scheduleSync() {
+    if (syncing || timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      syncing = true;
+      try {
+        runSync();
+      } finally {
+        syncing = false;
+      }
+    }, 150);
+  }
+
+  const obs = new MutationObserver(scheduleSync);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      scheduleSync();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  } else {
+    scheduleSync();
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  }
   })();
