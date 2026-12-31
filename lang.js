@@ -574,16 +574,29 @@
     renameBibleQuiz();
     applyRolePermissions();
   }
+let syncing = false;
+let timer = null;
 
-  const obs = new MutationObserver(runSync);
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
+function scheduleSync() {
+  if (syncing || timer) return;
+  timer = setTimeout(() => {
+    timer = null;
+    syncing = true;
+    try {
       runSync();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
-  } else {
-    runSync();
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  }
-})();
-})();
+    } finally {
+      syncing = false;
+    }
+  }, 150);
+}
+
+const obs = new MutationObserver(scheduleSync);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    scheduleSync();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+} else {
+  scheduleSync();
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+}
