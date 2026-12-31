@@ -499,6 +499,7 @@
   } else {
     buildGate();
   }
+  })();
   // CRPM Admin Toggle, Role Permissions, 7-Day Plan Removal & Quiz Rename
 (function () {
   const ADMIN_PIN = "Jer29:11";
