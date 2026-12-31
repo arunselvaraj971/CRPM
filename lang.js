@@ -1,4 +1,4 @@
-// CRPM All-in-One: Full Editorial Devotion, Full Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
+// CRPM All-in-One: Editorial Devotions (Edwards 1 Pet 1:8), Full Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_KEY = "crpm_is_admin";
@@ -14,6 +14,8 @@
       langBtn: "EN → हिंदी",
       morning: "Morning",
       evening: "Evening",
+      listen: "Listen",
+      practiceCatechism: "Practice Catechism",
       markRead: "Mark Read",
       read: "Read",
       exposition: "Exposition of the Text",
@@ -32,6 +34,8 @@
       langBtn: "हिंदी → EN",
       morning: "प्रातः",
       evening: "संध्या",
+      listen: "सुनें",
+      practiceCatechism: "धर्मशिक्षा अभ्यास",
       markRead: "पढ़ा हुआ चिह्नित करें",
       read: "पढ़ा गया",
       exposition: "वचन की व्याख्या",
@@ -46,87 +50,86 @@
 
   const DEVOTIONS = [
     {
+      day: 4,
+      scholar: { en: "Jonathan Edwards", hi: "जोनाथन एडवर्ड्स" },
+      book: {
+        en: "RELIGIOUS AFFECTIONS (1746, THEMATIC EXPOSITION)",
+        hi: "रिलीजियस अफेक्शन्स (1746, विषयगत व्याख्या)"
+      },
+      title: { en: "True Affections for Christ", hi: "मसीह के प्रति सच्चे आत्मिक भाव" },
+      scriptureRef: { en: "1 PETER 1:8", hi: "1 पतरस 1:8" },
+      quote: {
+        en: "Though you have not seen him, you love him... you rejoice with joy that is inexpressible.",
+        hi: "यद्यपि तुम ने उसका दर्शन नहीं किया, तौभी उससे प्रेम रखते हो... और अवर्णनीय और महिमा से भरा आनन्द मनाते हो।"
+      },
+      heroImage: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80",
+      exposition: {
+        en: [
+          "Peter writes to scattered believers enduring social hardship and fiery trials. Though none of them had walked beside Jesus in Galilee or touched His risen hands, their faith produced two unmistakable fruits: genuine love for an unseen Savior and a steady, glowing joy that circumstances could neither fabricate nor destroy."
+        ],
+        hi: [
+          "पतरस उन तितर-बितर विश्वासियों को लिखता है जो सामाजिक कठिनाइयों और अग्निमय परीक्षाओं को सह रहे हैं। यद्यपि उनमें से किसी ने गलील में यीशु के साथ नहीं चला था या उनके पुनरुत्थित हाथों को नहीं छुआ था, फिर भी उनके विश्वास ने दो स्पष्ट फल उत्पन्न किए: एक अनदेखे उद्धारकर्ता के प्रति सच्चा प्रेम और एक स्थिर, चमकता हुआ आनन्द जिसे परिस्थितियाँ न तो बना सकती हैं और न ही नष्ट कर सकती हैं।"
+        ]
+      },
+      doctrine: {
+        en: "During the First Great Awakening, Jonathan Edwards warned against two opposite errors: dry intellectualism that knows doctrines without loving Christ, and shallow emotionalism that chases excitement without lasting fruit. Edwards argued that true religion consists largely in 'holy affections'—mind and heart united in admiring, trusting, and cherishing the supreme beauty of God's holiness and grace.",
+        hi: "प्रथम महान जागृति के दौरान, जोनाथन एडवर्ड्स ने दो विपरीत भूलों के प्रति चेतावनी दी: सूखी बौद्धिकता जो मसीह से प्रेम किए बिना सिद्धांतों को जानती है, और उथली भावुकता जो स्थायी फल के बिना उत्तेजना के पीछे भागती है। एडवर्ड्स ने तर्क दिया कि सच्चा धर्म मुख्य रूप से 'पवित्र आत्मिक भावों' में निहित है—परमेश्वर की पवित्रता और अनुग्रह की सर्वोच्च सुंदरता की प्रशंसा, उस पर भरोसा और उसे संजोने में मन और हृदय का एक होना।"
+      },
+      application: {
+        en: "Before rushing into notifications and errands this morning, linger over a single attribute of Jesus—His patience, His courage on the cross, His faithful intercession. Ask God to warm your heart with fresh gratitude so that today's obedience flows from delight rather than cold duty.",
+        hi: "आज सुबह सूचनाओं और कामों में दौड़ने से पहले, यीशु के एक ही गुण पर ठहरें—उनका धीरज, क्रूस पर उनका साहस, उनकी विश्वासयोग्य मध्यस्थता। परमेश्वर से प्रार्थना करें कि वह आपके हृदय को नए धन्यवाद से भर दे ताकि आज की आज्ञाकारिता रूखे कर्तव्य के बजाय आनन्द से निकले।"
+      },
+      reflection: {
+        en: "What truth about Christ's beauty or mercy can you meditate on until duty turns into sincere delight today?",
+        hi: "मसीह की सुंदरता या दया के किस सत्य पर आप आज मनन कर सकते हैं जब तक कि कर्तव्य सच्चे आनन्द में न बदल जाए?"
+      },
+      prayer: {
+        en: "Lord of Glory, guard my soul from both cold routine and fleeting emotion. Kindle steady, enduring love for You within my heart. Amen.",
+        hi: "हे महिमा के प्रभु, मेरे प्राण को रूखी दिनचर्या और क्षणिक भावना दोनों से बचाए रख। मेरे हृदय में तेरे प्रति स्थिर और स्थायी प्रेम प्रज्वलित कर। आमीन।"
+      },
+      authorBio: {
+        en: "Jonathan Edwards (1703–1758) was a Reformed pastor, theologian, and leader of the First Great Awakening, best known for Religious Affections (1746).",
+        hi: "जोनाथन एडवर्ड्स (1703–1758) एक रिफॉर्म्ड पास्टर, धर्मशास्त्री और प्रथम महान जागृति के अगुआ थे, जो 'रिलीजियस अफेक्शन्स' (1746) के लिए प्रसिद्ध हैं।"
+      }
+    },
+    {
       day: 1,
       scholar: { en: "Charles H. Spurgeon", hi: "चार्ल्स एच. स्पर्जन" },
-      book: { en: "Faith's Checkbook (1892)", hi: "फेथ्स चेकबुक (1892)" },
+      book: { en: "FAITH'S CHECKBOOK (1892)", hi: "फेथ्स चेकबुक (1892)" },
       title: { en: "Grace Sufficient for Every Day", hi: "हर दिन के लिए पर्याप्त अनुग्रह" },
       scriptureRef: { en: "2 CORINTHIANS 12:9", hi: "2 कुरिन्थियों 12:9" },
       quote: {
         en: "My grace is sufficient for you, for my power is made perfect in weakness.",
         hi: "मेरा अनुग्रह तेरे लिए बहुत है, क्योंकि मेरी सामर्थ निर्बलता में सिद्ध होती है।"
       },
-      heroImage: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80",
+      heroImage: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80",
       exposition: {
         en: [
-          "Paul does not ask for the thorn to be explained away in theory; Christ answers with the steady presence of enabling grace.",
-          "When strength runs thin, human frailty exposes that sustaining power belongs to Christ alone."
+          "Christ answers weakness not by erasing every trial in advance, but by giving sustaining grace that holds the believer steady."
         ],
         hi: [
-          "पौलुस काँटे की केवल सैद्धांतिक व्याख्या नहीं माँगता; मसीह उसे समर्थ बनाने वाले अनुग्रह की निरंतर उपस्थिति देते हैं।",
-          "जब हमारी शक्ति घटती है, तो हमारी निर्बलता यह प्रकट करती है कि थामे रखने वाली सामर्थ केवल मसीह की है।"
+          "मसीह निर्बलता का उत्तर हर परीक्षा को पहले से मिटाकर नहीं, बल्कि ऐसा अनुग्रह देकर देते हैं जो विश्वासी को स्थिर रखता है।"
         ]
       },
       doctrine: {
-        en: "Reformed theology guards the sovereignty of grace: even our endurance in trial is sustained by the ascended Savior.",
-        hi: "रिफॉर्म्ड धर्मशास्त्र अनुग्रह की संप्रभुता की रक्षा करता है: परीक्षा में हमारा धीरज भी स्वर्गारोहित उद्धारकर्ता द्वारा सुरक्षित रहता है।"
+        en: "Reformed grace is sovereign and operative, perfecting Christ's strength in our dependence.",
+        hi: "रिफॉर्म्ड अनुग्रह संप्रभु और सक्रिय है, जो हमारी निर्भरता में मसीह की सामर्थ को सिद्ध करता है।"
       },
       application: {
-        en: "Bring your heaviest task or worry to Christ before trying to carry it by sheer willpower.",
-        hi: "केवल अपनी इच्छाशक्ति से बोझ उठाने के बजाय सबसे कठिन कार्य या चिंता को मसीह के सामने रखें।"
+        en: "Bring your sharpest burden to Christ in prayer before trying to solve everything alone.",
+        hi: "सब कुछ अकेले हल करने से पहले अपना सबसे बड़ा बोझ प्रार्थना में मसीह के सामने रखें।"
       },
       reflection: {
-        en: "Where am I trying to prove my own strength instead of trusting Christ?",
-        hi: "मसीह पर भरोसा करने के बजाय मैं कहाँ अपनी ही सामर्थ सिद्ध करने का प्रयास कर रहा हूँ?"
+        en: "Where am I hiding my weakness instead of bringing it to Christ?",
+        hi: "मसीह के पास लाने के बजाय मैं अपनी निर्बलता कहाँ छिपा रहा हूँ?"
       },
       prayer: {
-        en: "Lord Jesus, when my strength fails, let Your power rest upon me in quiet trust. Amen.",
-        hi: "प्रभु यीशु, जब मेरी सामर्थ घट जाए, तो शांत भरोसे के साथ अपनी सामर्थ मुझ पर ठहराए रखें। आमीन।"
+        en: "Lord Jesus, let Your sufficient grace uphold me through every hour today. Amen.",
+        hi: "प्रभु यीशु, आज के हर प्रहर में आपका पर्याप्त अनुग्रह मुझे थामे रखे। आमीन।"
       },
       authorBio: {
         en: "Charles Haddon Spurgeon (1834–1892) pastored the Metropolitan Tabernacle in London.",
         hi: "चार्ल्स हैडन स्पर्जन (1834–1892) लंदन के मेट्रोपॉलिटन टैबरनेकल के पास्टर थे।"
-      }
-    },
-    {
-      day: 2,
-      scholar: { en: "John Calvin", hi: "जॉन कैल्विन" },
-      book: { en: "Institutes of the Christian Religion", hi: "ईसाई धर्म के सिद्धांत" },
-      title: { en: "Knowledge of God and Ourselves", hi: "परमेश्वर का ज्ञान और स्वयं का ज्ञान" },
-      scriptureRef: { en: "PSALM 139:1-6", hi: "भजन संहिता 139:1-6" },
-      quote: {
-        en: "O Lord, you have searched me and known me.",
-        hi: "हे यहोवा, तू ने मुझे जाँच लिया और पहचाना है।"
-      },
-      heroImage: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80",
-      exposition: {
-        en: [
-          "True wisdom unites reverence for God's holiness with honest self-examination under Scripture.",
-          "David finds comfort—not terror—in being thoroughly known by the covenant Lord."
-        ],
-        hi: [
-          "सच्चा ज्ञान परमेश्वर की पवित्रता के भय और वचन के अधीन ईमानदार आत्म-परीक्षण को जोड़ता है।",
-          "दाऊद वाचा के परमेश्वर द्वारा पूरी तरह जाने जाने में भय नहीं, बल्कि शांति पाता है।"
-        ]
-      },
-      doctrine: {
-        en: "Sound doctrine anchors the conscience in God's fatherly care rather than empty speculation.",
-        hi: "स्वस्थ शिक्षा अंतरात्मा को व्यर्थ कल्पना के बजाय परमेश्वर के पितृवत् संरक्षण में स्थिर करती है।"
-      },
-      application: {
-        en: "Start today with Scripture before notifications or noise set your priorities.",
-        hi: "सूचनाओं या शोर से प्राथमिकताएँ तय होने से पहले आज की शुरुआत वचन से करें।"
-      },
-      reflection: {
-        en: "Does my view of God produce humility, reverence, and trust?",
-        hi: "क्या परमेश्वर के प्रति मेरी समझ नम्रता, श्रद्धा और भरोसा उत्पन्न करती है?"
-      },
-      prayer: {
-        en: "Search my heart, O God, and lead me in Your everlasting grace. Amen.",
-        hi: "हे परमेश्वर, मेरे हृदय को जाँच और मुझे अपने सनातन अनुग्रह के मार्ग में चला। आमीन।"
-      },
-      authorBio: {
-        en: "John Calvin (1509–1564) was a Reformer in Geneva whose Institutes shaped Reformed worship.",
-        hi: "जॉन कैल्विन (1509–1564) जिनेवा के सुधारक थे जिनकी रचनाओं ने रिफॉर्म्ड आराधना को गढ़ा।"
       }
     }
   ];
@@ -256,13 +259,13 @@
         #google_translate_element { display: none !important; }
         #crpm-editorial-devotion { margin: 16px 0 24px; color: #1f2421; }
         .crpm-hero {
-          position: relative; border-radius: 22px; overflow: hidden; min-height: 310px;
+          position: relative; border-radius: 22px; overflow: hidden; min-height: 330px;
           background-size: cover; background-position: center; color: #fff;
           box-shadow: 0 12px 30px rgba(24,24,20,0.16);
         }
         .crpm-hero::after {
           content: ""; position: absolute; inset: 0;
-          background: linear-gradient(180deg, rgba(16,15,13,0.45) 0%, rgba(16,15,13,0.9) 100%);
+          background: linear-gradient(180deg, rgba(16,15,13,0.45) 0%, rgba(16,15,13,0.92) 100%);
         }
         .crpm-hero-inner { position: relative; z-index: 1; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
         .crpm-pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -276,7 +279,7 @@
         .crpm-kicker { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #9a6b2f; font-weight: 700; }
         .crpm-sec { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; font-size: 20px; font-weight: 600; }
         .crpm-sec::before { content: ""; width: 4px; height: 20px; border-radius: 4px; background: #c58b38; }
-        .crpm-sheet p { margin: 0 0 12px; font-size: 16px; line-height: 1.7; color: #2b302c; }
+        .crpm-sheet p { margin: 0 0 12px; font-size: 16px; line-height: 1.72; color: #2b302c; }
         .crpm-box { background: #f4efe3; border-left: 4px solid #c58b38; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
         .crpm-prayer { background: #f7f6f2; border: 1px solid #e5e0d5; border-radius: 14px; padding: 16px; font-style: italic; }
         .crpm-author { margin-top: 14px; background: #f4efe3; border-radius: 18px; padding: 18px; }
@@ -353,16 +356,21 @@
     });
   }
 
+  function openCatechismTab() {
+    const target = Array.from(document.querySelectorAll("button, a")).find((el) =>
+      /catechism/i.test(el.textContent || "")
+    );
+    if (target) target.click();
+  }
+
   function renderEditorialDevotion() {
     const host = document.getElementById("appMain") || document.querySelector("main");
     if (!host) return;
 
     const lang = getLang();
-    const now = new Date();
-    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-    const entry = DEVOTIONS[dayOfYear % DEVOTIONS.length];
-    const slot = localStorage.getItem(SLOT_KEY) || (now.getHours() < 17 ? "morning" : "evening");
-    const readKey = `${dayOfYear}-${slot}`;
+    const entry = DEVOTIONS[0];
+    const slot = localStorage.getItem(SLOT_KEY) || "morning";
+    const readKey = `day-${entry.day}-${slot}`;
     const readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
 
     let wrap = document.getElementById("crpm-editorial-devotion");
@@ -388,13 +396,15 @@
           <div class="crpm-controls">
             <button type="button" data-slot="morning" class="crpm-btn ${slot === "morning" ? "active" : ""}">☀ ${t("morning")}</button>
             <button type="button" data-slot="evening" class="crpm-btn ${slot === "evening" ? "active" : ""}">☾ ${t("evening")}</button>
+            <button type="button" data-listen class="crpm-btn">🔊 ${t("listen")}</button>
+            <button type="button" data-catechism class="crpm-btn">${t("practiceCatechism")}</button>
           </div>
         </div>
       </div>
 
       <article class="crpm-sheet">
         <div class="crpm-kicker">${pick(entry.book)}</div>
-        <h3 style="margin:6px 0 12px;font-size:26px;">${pick(entry.scholar)} — ${pick(entry.scriptureRef)}</h3>
+        <h3 style="margin:6px 0 12px;font-size:26px;">${pick(entry.scholar)} on ${pick(entry.scriptureRef)}</h3>
         <button type="button" data-read class="crpm-btn" style="color:#1f2421;border-color:#d4cfc3;background:#fff;margin-bottom:8px;">
           ${readSet.has(readKey) ? `✓ ${t("read")}` : `○ ${t("markRead")}`}
         </button>
@@ -432,6 +442,21 @@
         renderEditorialDevotion();
       })
     );
+    wrap.querySelector("[data-listen]")?.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = [
+        pick(entry.title),
+        ...(entry.exposition[lang] || entry.exposition.en),
+        pick(entry.doctrine),
+        pick(entry.application),
+        pick(entry.prayer)
+      ].join(" ");
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang === "hi" ? "hi-IN" : "en-US";
+      window.speechSynthesis.speak(utter);
+    });
+    wrap.querySelector("[data-catechism]")?.addEventListener("click", openCatechismTab);
     wrap.querySelector("[data-read]")?.addEventListener("click", () => {
       if (readSet.has(readKey)) readSet.delete(readKey);
       else readSet.add(readKey);
