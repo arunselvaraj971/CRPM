@@ -126,18 +126,8 @@
       quiz: {
         q: "According to Calvin, what are the two parts of true wisdom?",
         qHi: "कैल्विन के अनुसार, सच्चे ज्ञान के दो भाग कौन से हैं?",
-        options: [
-          "Knowledge of God and knowledge of ourselves",
-          "Wealth and worldly honor",
-          "Rituals and traditions",
-          "Strength and independence"
-        ],
-        optionsHi: [
-          "परमेश्वर का ज्ञान और स्वयं का ज्ञान",
-          "धन और सांसारिक सम्मान",
-          "रीति-रिवाज और परंपराएँ",
-          "शक्ति और स्वतंत्रता"
-        ],
+        options: ["Knowledge of God and knowledge of ourselves", "Wealth and worldly honor", "Rituals and traditions", "Strength and independence"],
+        optionsHi: ["परमेश्वर का ज्ञान और स्वयं का ज्ञान", "धन और सांसारिक सम्मान", "रीति-रिवाज और परंपराएँ", "शक्ति और स्वतंत्रता"],
         answer: 0
       }
     },
@@ -165,83 +155,19 @@
       titleHi: "क्रूस की तले",
       verse: "Matthew 11:28 — Come to me, all who labor and are heavy laden, and I will give you rest.",
       verseHi: "मत्ती 11:28 — हे सब परिश्रम करनेवालों और बोझ से दबे लोगों, मेरे पास आओ; मैं तुम्हें विश्राम दूँगा।",
-      body: "Christian carried a heavy burden until he looked up at the cross. At that moment the burden fell from his shoulders and rolled into the empty tomb—never to be seen again. That is the freedom of justification by faith.",
-      bodyHi: "क्रिश्चियन तब तक भारी बोझ उठाए रहा जब तक उसने क्रूस की ओर नहीं देखा। उसी क्षण वह बोझ उसके कंधों से गिरकर खाली कब्र में लुढ़क गया। विश्वास से धर्मी ठहराए जाने की यही सच्ची स्वतंत्रता है।",
+      body: "Christian carried a heavy burden until he looked up at the cross. At that moment the burden fell from his shoulders and rolled into the empty tomb—never to be seen again.",
+      bodyHi: "क्रिश्चियन तब तक भारी बोझ उठाए रहा जब तक उसने क्रूस की ओर नहीं देखा। उसी क्षण वह बोझ उसके कंधों से गिरकर खाली कब्र में लुढ़क गया।",
       quiz: {
         q: "In Pilgrim's Progress, what happens to Christian's burden at the cross?",
         qHi: "पिलग्रिम्स प्रोग्रेस में क्रूस पर क्रिश्चियन के बोझ का क्या होता है?",
-        options: [
-          "It falls off and rolls into the tomb",
-          "It gets heavier",
-          "He hides it under a tree",
-          "He gives it to a neighbor"
-        ],
-        optionsHi: [
-          "वह गिरकर कब्र में लुढ़क जाता है",
-          "वह और भारी हो जाता है",
-          "वह उसे पेड़ के नीचे छिपा देता है",
-          "वह उसे पड़ोसी को दे देता है"
-        ],
-        answer: 0
-      }
-    },
-    {
-      book: "The Marrow of Modern Divinity — Edward Fisher",
-      bookHi: "आधुनिक धर्मशास्त्र का सार — एडवर्ड फिशर",
-      title: "Grace Before Obedience",
-      titleHi: "आज्ञाकारिता से पहले अनुग्रह",
-      verse: "Ephesians 2:8-9 — For by grace you have been saved through faith.",
-      verseHi: "इफिसियों 2:8-9 — क्योंकि विश्वास के द्वारा अनुग्रह ही से तुम्हारा उद्धार हुआ है।",
-      body: "The Gospel does not say 'Do this and live'—it declares 'It is finished! Live in Christ, and out of gratitude obey Him.' Obedience is the fruit of salvation, never its price.",
-      bodyHi: "सुसमाचार यह नहीं कहता 'यह करो और जीवित रहो'—वह घोषणा करता है 'पूरा हुआ! मसीह में जियो और कृतज्ञता से उसकी आज्ञा मानो।' आज्ञाकारिता उद्धार का फल है, उसकी कीमत नहीं।",
-      quiz: {
-        q: "According to Ephesians 2:8-9, obedience is:",
-        qHi: "इफिसियों 2:8-9 के अनुसार, आज्ञाकारिता क्या है?",
-        options: [
-          "The fruit of salvation, not its price",
-          "The price we pay for forgiveness",
-          "Optional for believers",
-          "Only for Old Testament saints"
-        ],
-        optionsHi: [
-          "उद्धार का फल, उसकी कीमत नहीं",
-          "क्षमा के लिए चुकाई गई कीमत",
-          "विश्वासियों के लिए वैकल्पिक",
-          "केवल पुराने नियम के संतों के लिए"
-        ],
-        answer: 0
-      }
-    },
-    {
-      book: "Holiness — J.C. Ryle",
-      bookHi: "पवित्रता — जे.सी. राइल",
-      title: "Walking With Christ Daily",
-      titleHi: "प्रतिदिन मसीह के साथ चलना",
-      verse: "Hebrews 12:14 — Strive for peace with everyone, and for the holiness without which no one will see the Lord.",
-      verseHi: "इब्रानियों 12:14 — सबसे मेल-मिलाप रखो, और उस पवित्रता के खोजी हो जिसके बिना कोई प्रभु को कदापि न देखेगा।",
-      body: "True holiness is not a gloomy withdrawal from the world, but a heart that hates sin, loves righteousness, and longs to reflect the likeness of Christ in everyday life.",
-      bodyHi: "सच्ची पवित्रता संसार से उदास होकर दूर जाना नहीं है, बल्कि ऐसा हृदय है जो पाप से घृणा करता है, धार्मिकता से प्रेम करता है, और दैनिक जीवन में मसीह के स्वरूप को दर्शाने की लालसा रखता है।",
-      quiz: {
-        q: "What does true holiness produce in a believer?",
-        qHi: "सच्ची पवित्रता एक विश्वासी में क्या उत्पन्न करती है?",
-        options: [
-          "Hatred for sin and love for righteousness",
-          "Pride over others",
-          "Withdrawal from all people",
-          "Fear of Scripture"
-        ],
-        optionsHi: [
-          "पाप से घृणा और धार्मिकता से प्रेम",
-          "दूसरों के प्रति घमंड",
-          "सभी लोगों से दूरी",
-          "पवित्रशास्त्र का डर"
-        ],
+        options: ["It falls off and rolls into the tomb", "It gets heavier", "He hides it under a tree", "He gives it to a neighbor"],
+        optionsHi: ["वह गिरकर कब्र में लुढ़क जाता है", "वह और भारी हो जाता है", "वह उसे पेड़ के नीचे छिपा देता है", "वह उसे पड़ोसी को दे देता है"],
         answer: 0
       }
     }
   ];
 
-  // 6. Unlimited General Bible Quiz Bank (Old & New Testament)
+  // 6. Unlimited General Bible Quiz Bank
   const BIBLE_QUIZ_BANK = [
     { q: "Who led the Israelites out of Egypt?", qHi: "इस्राएलियों को मिस्र से बाहर कौन लाया?", options: ["Moses", "Joshua", "David", "Aaron"], optionsHi: ["मूसा", "यहोशू", "दाऊद", "हारून"], answer: 0 },
     { q: "In which city was Jesus born?", qHi: "यीशु का जन्म किस नगर में हुआ था?", options: ["Nazareth", "Bethlehem", "Jerusalem", "Capernaum"], optionsHi: ["नासरत", "बेथलेहेम", "यरूशलेम", "कफरनहूम"], answer: 1 },
@@ -250,14 +176,9 @@
     { q: "What is the shortest verse in the Bible (John 11:35)?", qHi: "बाइबल का सबसे छोटा वचन कौन सा है (यूहन्ना 11:35)?", options: ["Jesus wept.", "God is love.", "Pray always.", "Be still."], optionsHi: ["यीशु रोया।", "परमेश्वर प्रेम है।", "सदा प्रार्थना करो।", "शांत रहो।"], answer: 0 },
     { q: "Who wrote most of the Psalms?", qHi: "अधिकांश भजन संहिता किसने लिखी?", options: ["David", "Solomon", "Moses", "Asaph"], optionsHi: ["दाऊद", "सुलैमान", "मूसा", "आसाप"], answer: 0 },
     { q: "Who denied Jesus three times before the rooster crowed?", qHi: "मुर्गे के बाँग देने से पहले किसने यीशु को तीन बार अस्वीकार किया?", options: ["Peter", "Judas", "John", "Thomas"], optionsHi: ["पतरस", "यहूदा", "यूहन्ना", "थोमा"], answer: 0 },
-    { q: "Which disciple was known as a tax collector?", qHi: "कौन सा चेला कर वसूलने वाला (चूंगी लेने वाला) था?", options: ["Matthew", "Luke", "Andrew", "Philip"], optionsHi: ["मत्ती", "लूका", "अन्द्रियास", "फिलिप्पुस"], answer: 0 },
     { q: "Who survived the lions' den?", qHi: "शेरों की मांद से कौन जीवित बच निकला?", options: ["Daniel", "Joseph", "Nehemiah", "Job"], optionsHi: ["दानिय्येल", "यूसुफ", "नहेम्याह", "अय्यूब"], answer: 0 },
-    { q: "Which apostle wrote the letter to the Romans?", qHi: "रोमियों की पत्री किस प्रेरित ने लिखी?", options: ["Paul", "Peter", "James", "John"], optionsHi: ["पौलुस", "पतरस", "याकूब", "यूहन्ना"], answer: 0 },
-    { q: "What was Jesus' first recorded miracle?", qHi: "यीशु का पहला चमत्कार क्या था?", options: ["Turning water into wine at Cana", "Walking on water", "Feeding 5,000", "Raising Lazarus"], optionsHi: ["काना में पानी को दाखरस बनाना", "पानी पर चलना", "5,000 को खिलाना", "लाज़र को जिलाना"], answer: 0 },
-    { q: "Who built the ark before the great flood?", qHi: "महाप्रलय से पहले जहाज (नौका) किसने बनाया?", options: ["Noah", "Abraham", "Isaac", "Jacob"], optionsHi: ["नूह", "अब्राहम", "इसहाक", "याकूब"], answer: 0 },
-    { q: "What is the last book of the Bible?", qHi: "बाइबल की अंतिम पुस्तक कौन सी है?", options: ["Revelation", "Malachi", "Jude", "Acts"], optionsHi: ["प्रकाशितवाक्य", "मलाकी", "यहूदा", "प्रेरितों के काम"], answer: 0 },
-    { q: "Who defeated Goliath with a sling and a stone?", qHi: "गोलीयत को गोफन और पत्थर से किसने हराया?", options: ["David", "Saul", "Jonathan", "Samson"], optionsHi: ["दाऊद", "शाऊल", "योनातान", "शिमशोन"], answer: 0 },
-    { q: "On which day did God rest after creation?", qHi: "सृष्टि की रचना के बाद परमेश्वर ने किस दिन विश्राम किया?", options: ["Seventh day", "Sixth day", "Fifth day", "Eighth day"], optionsHi: ["सातवें दिन", "छठे दिन", "पाँचवें दिन", "आठवें दिन"], answer: 0 }
+    { q: "Who built the ark before the great flood?", qHi: "महाप्रलय से पहले जहाज किसने बनाया?", options: ["Noah", "Abraham", "Isaac", "Jacob"], optionsHi: ["नूह", "अब्राहम", "इसहाक", "याकूब"], answer: 0 },
+    { q: "What is the last book of the Bible?", qHi: "बाइबल की अंतिम पुस्तक कौन सी है?", options: ["Revelation", "Malachi", "Jude", "Acts"], optionsHi: ["प्रकाशितवाक्य", "मलाकी", "यहूदा", "प्रेरितों के काम"], answer: 0 }
   ];
 
   // 7. Render Daily Devotion + Devotion Quiz + Unlimited Bible Quiz Hub
@@ -319,7 +240,116 @@
             ${isHi ? "असीमित बाइबल क्विज़" : "Unlimited Bible Quiz"}
           </h2>
           <span style="font-size:0.85rem;font-weight:600;">
-            ${isHi ? "स्कोर" : "Score"}: ${bibleScore} /${bibleTotal}
+            ${isHi ? "स्कोर" : "Score"}: ${bibleScore} / ${bibleTotal}
           </span>
         </div>
-        <p style="margin:0.6rem 0;font-weight:500;">${isHi ? bq.qHi : b
+        <p style="margin:0.6rem 0;font-weight:500;">${isHi ? bq.qHi : bq.q}</p>
+        <div id="crpm-bq-opts">
+          ${(isHi ? bq.optionsHi : bq.options).map((opt, i) => `
+            <button type="button" class="crpm-opt" data-bqopt="${i}">${opt}</button>
+          `).join("")}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;gap:0.5rem;flex-wrap:wrap;">
+          <span id="crpm-bq-msg" style="font-size:0.85rem;font-weight:600;"></span>
+          <button type="button" id="crpm-bq-next" class="crpm-btn crpm-btn-primary">
+            ${isHi ? "अगला प्रश्न →" : "Next Question →"}
+          </button>
+        </div>
+      </div>
+    `;
+
+    hub.querySelectorAll("[data-devopt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.devopt);
+        const msg = document.getElementById("crpm-dev-msg");
+        hub.querySelectorAll("[data-devopt]").forEach((b) => (b.disabled = true));
+        if (idx === dev.quiz.answer) {
+          btn.classList.add("correct");
+          msg.textContent = isHi ? "सही उत्तर! शाबाश।" : "Correct! Well done.";
+        } else {
+          btn.classList.add("wrong");
+          hub.querySelector(`[data-devopt="${dev.quiz.answer}"]`)?.classList.add("correct");
+          msg.textContent = isHi ? "सही उत्तर हरे रंग में दिखाया गया है।" : "The correct answer is highlighted in green.";
+        }
+      });
+    });
+
+    hub.querySelectorAll("[data-bqopt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.bqopt);
+        const msg = document.getElementById("crpm-bq-msg");
+        bibleTotal += 1;
+        hub.querySelectorAll("[data-bqopt]").forEach((b) => (b.disabled = true));
+        if (idx === bq.answer) {
+          bibleScore += 1;
+          btn.classList.add("correct");
+          msg.textContent = isHi ? "सही उत्तर!" : "Correct!";
+        } else {
+          btn.classList.add("wrong");
+          hub.querySelector(`[data-bqopt="${bq.answer}"]`)?.classList.add("correct");
+          msg.textContent = isHi ? "गलत — सही उत्तर हरे रंग में है।" : "Not quite — correct answer highlighted.";
+        }
+      });
+    });
+
+    document.getElementById("crpm-bq-next")?.addEventListener("click", () => {
+      let next = Math.floor(Math.random() * BIBLE_QUIZ_BANK.length);
+      if (next === currentBibleIdx && BIBLE_QUIZ_BANK.length > 1) {
+        next = (next + 1) % BIBLE_QUIZ_BANK.length;
+      }
+      currentBibleIdx = next;
+      renderDailyHub();
+    });
+  }
+
+  // 8. Apply language & Toggle handler
+  function applyLang() {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+
+    const btn = document.getElementById("langToggle");
+    if (btn) btn.textContent = lang === "hi" ? "हिंदी → EN" : "EN → हिंदी";
+
+    hideRemovedSections();
+    renderDailyHub();
+  }
+
+  function toggleLang() {
+    const next = getLang() === "en" ? "hi" : "en";
+    try {
+      localStorage.setItem("crpm_lang", next);
+    } catch (e) {}
+    document.documentElement.lang = next;
+    triggerGoogleTranslate(next);
+    applyLang();
+  }
+
+  function init() {
+    loadGoogleTranslate();
+
+    const darkBtn = document.getElementById("darkToggle");
+    if (darkBtn && !document.getElementById("langToggle")) {
+      const btn = document.createElement("button");
+      btn.id = "langToggle";
+      btn.type = "button";
+      btn.title = "Switch Language (English / हिंदी)";
+      btn.className = "notranslate px-2.5 py-1.5 rounded-full bg-white dark:bg-[#162030] border border-navy-900/15 dark:border-white/15 hover:border-brass-600 text-xs font-semibold tracking-wide transition";
+      btn.addEventListener("click", toggleLang);
+      darkBtn.parentNode.insertBefore(btn, darkBtn);
+    }
+
+    const appMain = document.getElementById("appMain");
+    if (appMain) {
+      const observer = new MutationObserver(() => hideRemovedSections());
+      observer.observe(appMain, { childList: true, subtree: true });
+    }
+
+    applyLang();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
