@@ -100,7 +100,7 @@
 
   function hideRemovedSections() {
     document.querySelectorAll("button, a, [data-subtab], [data-tab]").forEach((el) => {
-      if (el.closest("#crpm-daily-hub")) return;
+      if (el.closest("#crpm-daily-hub") || el.closest("#crpm-editorial-devotion")) return;
       const txt = (el.textContent || "").trim().toLowerCase();
       const sub = (el.dataset.subtab || el.dataset.tab || "").toLowerCase();
       if (
@@ -181,7 +181,7 @@
     { q: "What is the last book of the Bible?", qHi: "बाइबल की अंतिम पुस्तक कौन सी है?", options: ["Revelation", "Malachi", "Jude", "Acts"], optionsHi: ["प्रकाशितवाक्य", "मलाकी", "यहूदा", "प्रेरितों के काम"], answer: 0 }
   ];
 
-  // 7. Render Daily Devotion + Devotion Quiz + Unlimited Bible Quiz Hub
+  // 7. Render Daily Devotion Quiz + Unlimited Bible Quiz Hub
   let bibleScore = 0;
   let bibleTotal = 0;
   let currentBibleIdx = Math.floor(Math.random() * BIBLE_QUIZ_BANK.length);
@@ -193,7 +193,9 @@
       hub.id = "crpm-daily-hub";
       hub.className = "px-4";
       const main = document.getElementById("appMain") || document.body;
-      main.parentNode.insertBefore(hub, main.nextSibling);
+      if (main && main.parentNode) {
+        main.parentNode.insertBefore(hub, main.nextSibling);
+      }
     }
 
     const isHi = getLang() === "hi";
@@ -203,35 +205,14 @@
 
     hub.innerHTML = `
       <div class="crpm-panel notranslate">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-          <h2 style="font-size:1.25rem;font-weight:700;margin:0;">
-            ${isHi ? "आज का रिफॉर्म्ड भक्ति-वचन" : "Today's Reformed Devotion"}
-          </h2>
-          <span style="font-size:0.8rem;opacity:0.75;">${new Date().toLocaleDateString(isHi ? "hi-IN" : "en-US", { dateStyle: "medium" })}</span>
+        <strong>${isHi ? "भक्ति-वचन क्विज़:" : "Devotion Quiz:"}</strong>
+        <p style="margin:0.35rem 0;">${isHi ? dev.quiz.qHi : dev.quiz.q}</p>
+        <div id="crpm-dev-opts">
+          ${(isHi ? dev.quiz.optionsHi : dev.quiz.options).map((opt, i) => `
+            <button type="button" class="crpm-opt" data-devopt="${i}">${opt}</button>
+          `).join("")}
         </div>
-        <p style="font-size:0.85rem;color:#b48c46;font-weight:600;margin-top:0.35rem;">
-          ${isHi ? dev.bookHi : dev.book}
-        </p>
-        <h3 style="font-size:1.05rem;font-weight:600;margin-top:0.5rem;">
-          ${isHi ? dev.titleHi : dev.title}
-        </h3>
-        <blockquote style="border-left:3px solid #b48c46;padding-left:0.75rem;margin:0.6rem 0;font-style:italic;opacity:0.9;">
-          ${isHi ? dev.verseHi : dev.verse}
-        </blockquote>
-        <p style="line-height:1.65;margin-top:0.4rem;">
-          ${isHi ? dev.bodyHi : dev.body}
-        </p>
-
-        <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(180,140,70,0.25);">
-          <strong>${isHi ? "भक्ति-वचन क्विज़:" : "Devotion Quiz:"}</strong>
-          <p style="margin:0.35rem 0;">${isHi ? dev.quiz.qHi : dev.quiz.q}</p>
-          <div id="crpm-dev-opts">
-            ${(isHi ? dev.quiz.optionsHi : dev.quiz.options).map((opt, i) => `
-              <button type="button" class="crpm-opt" data-devopt="${i}">${opt}</button>
-            `).join("")}
-          </div>
-          <p id="crpm-dev-msg" style="font-size:0.85rem;margin-top:0.4rem;font-weight:600;"></p>
-        </div>
+        <p id="crpm-dev-msg" style="font-size:0.85rem;margin-top:0.4rem;font-weight:600;"></p>
       </div>
 
       <div class="crpm-panel notranslate">
@@ -353,9 +334,10 @@
     init();
   }
 })();
+
 // CRPM 1-Time Registration, Security PIN Gate & Notifications
 (function () {
-  const CHURCH_PIN = "2027"; // <-- Change this to your secret access PIN
+  const CHURCH_PIN = "2027";
   const AUTH_KEY = "crpm_registered_user";
   const NOTIF_DATE_KEY = "crpm_last_notif_date";
 
@@ -499,164 +481,26 @@
   } else {
     buildGate();
   }
-  })();
-  // CRPM Admin Toggle, Role Permissions, 7-Day Plan Removal & Quiz Rename
+})();
+
+// CRPM Admin Toggle, Role Permissions, 7-Day Plan Removal, Quiz Rename & Editorial Devotion
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_KEY = "crpm_is_admin";
-
-  function isAdmin() {
-    return localStorage.getItem(ADMIN_KEY) === "true";
-  }
-
-  function applyRolePermissions() {
-    const admin = isAdmin();
-    document.querySelectorAll("[data-addslot], [data-delphoto], [data-delpr], [data-ans]").forEach((el) => {
-      el.classList.toggle("hidden", !admin);
-    });
-    document.querySelectorAll("button, a, label").forEach((el) => {
-      const t = (el.textContent || "").trim().toLowerCase();
-      if (t.includes("add photo") || t.includes("add devotion") || t.includes("add upcoming event")) {
-        el.classList.toggle("hidden", !admin);
-      }
-    });
-    const btn = document.getElementById("crpm-admin-toggle");
-    if (btn) {
-      btn.textContent = admin ? "Admin: ON (Logout)" : "Admin Login";
-    }
-  }
-
-  function removeSevenDayPlan() {
-    document.querySelectorAll("h1, h2, h3, h4, section, div").forEach((el) => {
-      if (el.children.length <= 4 && /7-day morning & evening plan/i.test(el.textContent || "")) {
-        const card = el.closest("section") || el.parentElement;
-        if (card && card.id !== "appMain") card.remove();
-      }
-    });
-  }
-
-  function renameBibleQuiz() {
-    document.querySelectorAll("h1, h2, h3, h4, button, span, a").forEach((el) => {
-      if (el.children.length === 0 && /unlimited bible quiz/i.test(el.textContent || "")) {
-        el.textContent = "Bible Quiz";
-      }
-    });
-  }
-
-  function mountAdminToggle() {
-    if (document.getElementById("crpm-admin-toggle")) return;
-    const host = document.getElementById("desktopNav") || document.querySelector("header");
-    if (!host) return;
-
-    const btn = document.createElement("button");
-    btn.id = "crpm-admin-toggle";
-    btn.type = "button";
-    btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500/50 bg-slate-900 text-amber-300";
-    btn.addEventListener("click", () => {
-      if (isAdmin()) {
-        localStorage.removeItem(ADMIN_KEY);
-        applyRolePermissions();
-        return;
-      }
-      const pin = prompt("Enter Admin PIN:");
-      if (pin !== null && pin.trim().toLowerCase() === ADMIN_PIN.toLowerCase()) {
-        localStorage.setItem(ADMIN_KEY, "true");
-        applyRolePermissions();
-      } else if (pin !== null) {
-        alert("Incorrect Admin PIN.");
-      }
-    });
-    host.appendChild(btn);
-  }
+  const READ_KEY = "crpm_read_devotions_v1";
+  const SLOT_KEY = "crpm_devotion_slot_v1";
 
   const REFORMED_DEVOTIONS = [
     {
-      title: "Grace Sufficient for Every Day",
-      scripture: "2 Corinthians 12:9",
+      day: 1,
       scholar: "Charles H. Spurgeon",
-      book: "Faith's Checkbook",
-      body: "Our weakness never stops Christ from working; instead, it creates room for His power to rest on us. Whatever burden today brings, ask for steady trust rather than trying to carry it in your own strength.",
-      prayer: "Lord, teach me to depend on Your grace today rather than my own strength. Amen."
-    },
-    {
-      title: "Resting in God's Sovereignty",
-      scripture: "Romans 8:28",
-      scholar: "Thomas Watson",
-      book: "All Things for Good",
-      body: "God weaves even difficult seasons into the good of those who love Him. When circumstances feel confusing, remember that nothing falls outside His wise, fatherly governance.",
-      prayer: "Father, steady my heart to trust Your wisdom even when I cannot see the full picture. Amen."
-    },
-    {
-      title: "Keeping Watch Over the Heart",
-      scripture: "Proverbs 4:23",
-      scholar: "John Flavel",
-      book: "Keeping the Heart",
-      body: "Our words and choices flow out of what we treasure inwardly. Slow down today to guard your thoughts with Scripture, humility, and quick repentance.",
-      prayer: "Lord, guard my heart and direct my affections toward Christ today. Amen."
-    },
-    {
-      title: "The Unchanging Mercy of God",
-      scripture: "Lamentations 3:22-23",
-      scholar: "A. W. Pink",
-      book: "The Attributes of God",
-      body: "Because God does not change, His mercies do not run dry with our failures. Each morning is a fresh reminder to walk in humble gratitude and renewed obedience.",
-      prayer: "Gracious God, thank You for Your faithful mercy that greets me anew this morning. Amen."
-    }
-  ];
-
-  function renderDailyDevotion() {
-    if (document.getElementById("crpm-daily-devotion")) return;
-    const host = document.getElementById("appMain") || document.querySelector("main") || document.body;
-    if (!host) return;
-
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 0);
-    const dayOfYear = Math.floor((now - start) / 86400000);
-    const d = REFORMED_DEVOTIONS[dayOfYear % REFORMED_DEVOTIONS.length];
-
-    const card = document.createElement("section");
-    card.id = "crpm-daily-devotion";
-    card.className = "my-4 p-4 rounded-xl border border-amber-500/30 bg-slate-900/90 text-slate-100 space-y-2";
-    card.innerHTML =
-      '<div class="text-xs font-semibold uppercase tracking-wide text-amber-400">Daily Reformed Devotion</div>' +
-      '<h3 class="text-lg font-bold text-white">' + d.title + '</h3>' +
-      '<div class="text-xs text-slate-300">' + d.scripture + ' &bull; ' + d.scholar + ' (<em>' + d.book + '</em>)</div>' +
-      '<p class="text-sm leading-relaxed text-slate-200">' + d.body + '</p>' +
-      '<p class="text-xs italic text-amber-200/90 pt-1">Prayer: ' + d.prayer + '</p>';
-
-    host.prepend(card);
-  }
-  function runSync() {
-    mountAdminToggle();
-    removeSevenDayPlan();
-    renameBibleQuiz();
-    applyRolePermissions();
-    renderDailyDevotion();
-  }
-  let syncing = false;
-  let timer = null;
-
-  function scheduleSync() {
-    if (syncing || timer) return;
-    timer = setTimeout(() => {
-      timer = null;
-      syncing = true;
-      try {
-        runSync();
-      } finally {
-        syncing = false;
-      }
-    }, 150);
-  }
-
-  const obs = new MutationObserver(scheduleSync);
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      scheduleSync();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
-  } else {
-    scheduleSync();
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  }
-  })();
+      book: "Faith's Checkbook (1892)",
+      title: "Grace Sufficient for Every Day",
+      scriptureRef: "2 CORINTHIANS 12:9",
+      quote: "My grace is sufficient for you, for my power is made perfect in weakness.",
+      heroImage: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80",
+      exposition: [
+        "Paul does not ask for the thorn to be explained away in theory; he asks for it to be removed. Yet Christ answers with something far richer than immediate relief: the steady presence of enabling grace.",
+        "When strength runs thin, believers often assume ministry or obedience must pause. Scripture reverses that logic—human frailty exposes that the sustaining power belongs to Christ alone."
+      ],
+      doctrine: "Reformed theology insists on the monarchic character of grace: justification and sanctification
