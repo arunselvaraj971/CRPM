@@ -1,4 +1,4 @@
-// CRPM All-in-One: Editorial Devotions (365-Day Morning/Evening + Edwards 1 Pet 1:8), Full Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
+// CRPM All-in-One: Full Hindi Translation, Editorial Devotions (365-Day M/E + Edwards 1 Pet 1:8), Admin Lock (Jer29:11) & Prayer-Only Access
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_KEY = "crpm_is_admin";
@@ -25,7 +25,8 @@
       reflection: "Heart Reflection",
       prayer: "Guided Prayer",
       aboutAuthor: "About Today's Author",
-      readingSuffix: "READING"
+      readingSuffix: "READING",
+      onWord: "on"
     },
     hi: {
       adminLogin: "एडमिन लॉगिन",
@@ -45,9 +46,50 @@
       reflection: "हृदय का चिंतन",
       prayer: "निर्देशित प्रार्थना",
       aboutAuthor: "आज के लेखक के बारे में",
-      readingSuffix: "पाठ"
+      readingSuffix: "पाठ",
+      onWord: "पर"
     }
   };
+
+  // Built-in instant Hindi dictionary for app navigation, headings, and buttons
+  const UI_HI_MAP = {
+    "Devotional": "भक्ति-वचन",
+    "Reformed Library": "रिफॉर्म्ड पुस्तकालय",
+    "Announcements": "घोषणाएँ",
+    "Calendar": "कैलेंडर",
+    "Upcoming Church Events": "आगामी कलीसिया कार्यक्रम",
+    "Prayers": "प्रार्थनाएँ",
+    "Prayer Requests": "प्रार्थना निवेदन",
+    "Submit Prayer": "प्रार्थना भेजें",
+    "Submit Prayer Request": "प्रार्थना निवेदन भेजें",
+    "Church Photo Gallery": "कलीसिया फोटो गैलरी",
+    "Add Photo": "फ़ोटो जोड़ें",
+    "Upload or Paste Link": "अपलोड करें या लिंक पेस्ट करें",
+    "Remove": "हटाएँ",
+    "Delete": "मिटाएँ",
+    "Edit": "संपादित करें",
+    "Save": "सहेजें",
+    "Cancel": "रद्द करें",
+    "Add Announcement": "घोषणा जोड़ें",
+    "Add Event": "कार्यक्रम जोड़ें",
+    "Add Upcoming Event": "आगामी कार्यक्रम जोड़ें",
+    "Add Calendar": "कैलेंडर जोड़ें",
+    "Add Devotion": "भक्ति-वचन जोड़ें",
+    "Catechism": "धर्मशिक्षा",
+    "Bible Quiz": "बाइबल क्विज़",
+    "Unlimited Bible Quiz": "बाइबल क्विज़",
+    "Quizzes": "क्विज़",
+    "Score": "स्कोर",
+    "Next Question": "अगला प्रश्न",
+    "Submit": "जमा करें",
+    "Search": "खोजें",
+    "Home": "होम",
+    "Close": "बंद करें"
+  };
+
+  const UI_EN_MAP = Object.fromEntries(
+    Object.entries(UI_HI_MAP).map(([en, hi]) => [hi, en])
+  );
 
   const FALLBACK_DEVOTIONS = [
     {
@@ -155,6 +197,30 @@
     return date.getHours() < 17 ? "morning" : "evening";
   }
 
+  function getLang() {
+    try {
+      return localStorage.getItem("crpm_lang") === "hi" ? "hi" : "en";
+    } catch {
+      return "en";
+    }
+  }
+
+  function t(key) {
+    const lang = getLang();
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key];
+  }
+
+  function pick(obj) {
+    if (!obj) return "";
+    if (typeof obj === "string") return obj;
+    const lang = getLang();
+    return obj[lang] || obj.en || "";
+  }
+
+  function isAdmin() {
+    return localStorage.getItem(ADMIN_KEY) === "true";
+  }
+
   async function ensureDevotions365() {
     if (devotionsCache || devotionsFetchStarted) return devotionsCache;
     devotionsFetchStarted = true;
@@ -183,11 +249,9 @@
         return { day: Number(record.day) || dayOfYear, ...slotEntry };
       }
     }
-
     if (dayOfYear === 4 && slot === "morning") {
       return FALLBACK_DEVOTIONS[0];
     }
-
     const base = FALLBACK_DEVOTIONS[(dayOfYear + (slot === "evening" ? 1 : 0)) % FALLBACK_DEVOTIONS.length];
     const author = ROTATING_AUTHORS[(dayOfYear * 2 + (slot === "evening" ? 1 : 0)) % ROTATING_AUTHORS.length];
     return {
@@ -198,28 +262,22 @@
     };
   }
 
-  function getLang() {
-    try {
-      return localStorage.getItem("crpm_lang") === "hi" ? "hi" : "en";
-    } catch {
-      return "en";
-    }
-  }
-
-  function t(key) {
+  function applyDictionaryTranslation() {
     const lang = getLang();
-    return (I18N[lang] && I18N[lang][key]) || I18N.en[key];
-  }
+    const map = lang === "hi" ? UI_HI_MAP : UI_EN_MAP;
 
-  function pick(obj) {
-    if (!obj) return "";
-    if (typeof obj === "string") return obj;
-    const lang = getLang();
-    return obj[lang] || obj.en || "";
-  }
+    document.querySelectorAll("button, a, h1, h2, h3, h4, label, span").forEach((el) => {
+      if (el.id === "crpm-admin-toggle" || el.id === "langToggle") return;
+      if (el.closest("#crpm-editorial-devotion")) return;
+      if (el.children.length > 0) return;
 
-  function isAdmin() {
-    return localStorage.getItem(ADMIN_KEY) === "true";
+      const raw = (el.textContent || "").trim();
+      if (!raw) return;
+
+      if (map[raw]) {
+        el.textContent = map[raw];
+      }
+    });
   }
 
   function isPrayerScope(el) {
@@ -257,7 +315,8 @@
       const restricted = [
         "add photo", "upload or paste link", "remove", "delete",
         "add devotion", "add upcoming event", "add event", "add announcement", "add calendar",
-        "फ़ोटो जोड़ें", "घोषणा जोड़ें", "कैलेंडर जोड़ें"
+        "फ़ोटो जोड़ें", "अपलोड करें या लिंक पेस्ट करें", "हटाएँ", "मिटाएँ",
+        "घोषणा जोड़ें", "कैलेंडर जोड़ें", "कार्यक्रम जोड़ें", "भक्ति-वचन जोड़ें"
       ].some((p) => txt === p || txt.includes(p));
       if (restricted) {
         el.classList.toggle("hidden", !admin);
@@ -347,185 +406,4 @@
         .crpm-sheet p { margin: 0 0 12px; font-size: 16px; line-height: 1.72; color: #2b302c; }
         .crpm-box { background: #f4efe3; border-left: 4px solid #c58b38; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
         .crpm-prayer { background: #f7f6f2; border: 1px solid #e5e0d5; border-radius: 14px; padding: 16px; font-style: italic; }
-        .crpm-author { margin-top: 14px; background: #f4efe3; border-radius: 18px; padding: 18px; }
-      `;
-      document.head.appendChild(style);
-    }
-  }
-
-  function setGoogleTranslateCookie(lang) {
-    const val = lang === "hi" ? "/en/hi" : "/en/en";
-    document.cookie = "googtrans=" + val + ";path=/";
-    if (location.hostname) document.cookie = "googtrans=" + val + ";path=/;domain=" + location.hostname;
-  }
-
-  function loadAndTriggerTranslate(lang) {
-    ensureHindiFontAndCss();
-    document.documentElement.lang = lang;
-    setGoogleTranslateCookie(lang);
-    if (!document.getElementById("google_translate_element")) {
-      const host = document.createElement("div");
-      host.id = "google_translate_element";
-      document.body.appendChild(host);
-      window.googleTranslateElementInit = function () {
-        new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "en,hi", autoDisplay: false }, "google_translate_element");
-        const sel = document.querySelector(".goog-te-combo");
-        if (sel && getLang() === "hi") {
-          sel.value = "hi";
-          sel.dispatchEvent(new Event("change"));
-        }
-      };
-      const s = document.createElement("script");
-      s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-      s.async = true;
-      document.head.appendChild(s);
-    }
-    const sel = document.querySelector(".goog-te-combo");
-    if (sel && sel.value !== lang) {
-      sel.value = lang;
-      sel.dispatchEvent(new Event("change"));
-    }
-  }
-
-  function ensureLangToggle() {
-    const darkBtn = document.getElementById("darkToggle");
-    if (!darkBtn || document.getElementById("langToggle")) return;
-    const btn = document.createElement("button");
-    btn.id = "langToggle";
-    btn.type = "button";
-    btn.className = "notranslate px-2.5 py-1.5 rounded-full bg-white text-slate-900 border border-amber-500/40 text-xs font-semibold";
-    btn.addEventListener("click", () => {
-      const next = getLang() === "en" ? "hi" : "en";
-      try { localStorage.setItem("crpm_lang", next); } catch {}
-      loadAndTriggerTranslate(next);
-      runSync();
-    });
-    darkBtn.parentNode.insertBefore(btn, darkBtn);
-  }
-
-  function removeSevenDayPlan() {
-    document.querySelectorAll("h1, h2, h3, h4, section, div").forEach((el) => {
-      if (el.closest("#crpm-editorial-devotion")) return;
-      if (el.children.length <= 4 && /7-day morning & evening plan/i.test(el.textContent || "")) {
-        const card = el.closest("section") || el.parentElement;
-        if (card && card.id !== "appMain") card.remove();
-      }
-    });
-  }
-
-  function renameBibleQuiz() {
-    document.querySelectorAll("h1, h2, h3, h4, button, span, a").forEach((el) => {
-      if (el.children.length === 0 && /unlimited bible quiz/i.test(el.textContent || "")) {
-        el.textContent = getLang() === "hi" ? "बाइबल क्विज़" : "Bible Quiz";
-      }
-    });
-  }
-
-  function openCatechismTab() {
-    const target = Array.from(document.querySelectorAll("button, a")).find((el) =>
-      /catechism/i.test(el.textContent || "")
-    );
-    if (target) target.click();
-  }
-
-  function renderEditorialDevotion() {
-    ensureDevotions365();
-    const host = document.getElementById("appMain") || document.querySelector("main");
-    if (!host) return;
-
-    const lang = getLang();
-    const now = new Date();
-    const dayOfYear = getDayOfYear(now);
-    const savedSlot = localStorage.getItem(SLOT_KEY);
-    const slot = savedSlot === "morning" || savedSlot === "evening" ? savedSlot : getDefaultSlot(now);
-    const entry = getEntryForDayAndSlot(dayOfYear, slot);
-    const readKey = `day-${dayOfYear}-${slot}`;
-    const readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
-
-    let wrap = document.getElementById("crpm-editorial-devotion");
-    if (!wrap) {
-      wrap = document.createElement("section");
-      wrap.id = "crpm-editorial-devotion";
-      wrap.className = "notranslate";
-      host.prepend(wrap);
-    }
-
-    const rawExpo = entry.exposition?.[lang] || entry.exposition?.en || entry.exposition || [];
-    const expoList = Array.isArray(rawExpo) ? rawExpo : [rawExpo];
-    const paras = expoList.map((p) => `<p>${p}</p>`).join("");
-    const slotLabel = slot === "morning" ? t("morning") : t("evening");
-
-    wrap.innerHTML = `
-      <div class="crpm-hero" style="background-image:url('${entry.heroImage || "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"}')">
-        <div class="crpm-hero-inner">
-          <div class="crpm-pill-row">
-            <span class="crpm-pill">${lang === "hi" ? `दिन ${dayOfYear}` : `DAY ${dayOfYear}`} • ${slotLabel.toUpperCase()} ${t("readingSuffix")}</span>
-            <span class="crpm-pill">${pick(entry.scholar)}</span>
-          </div>
-          <h2>${pick(entry.title)}</h2>
-          <p class="crpm-quote">“${pick(entry.quote)}” — ${pick(entry.scriptureRef)}</p>
-          <div class="crpm-controls">
-            <button type="button" data-slot="morning" class="crpm-btn ${slot === "morning" ? "active" : ""}">☀ ${t("morning")}</button>
-            <button type="button" data-slot="evening" class="crpm-btn ${slot === "evening" ? "active" : ""}">☾ ${t("evening")}</button>
-            <button type="button" data-listen class="crpm-btn">🔊 ${t("listen")}</button>
-            <button type="button" data-catechism class="crpm-btn">${t("practiceCatechism")}</button>
-          </div>
-        </div>
-      </div>
-
-      <article class="crpm-sheet">
-        <div class="crpm-kicker">${pick(entry.book)}</div>
-        <h3 style="margin:6px 0 12px;font-size:26px;">${pick(entry.scholar)} on ${pick(entry.scriptureRef)}</h3>
-        <button type="button" data-read class="crpm-btn" style="color:#1f2421;border-color:#d4cfc3;background:#fff;margin-bottom:8px;">
-          ${readSet.has(readKey) ? `✓ ${t("read")}` : `○ ${t("markRead")}`}
-        </button>
-
-        <div class="crpm-sec">${t("exposition")}</div>
-        ${paras}
-
-        <div class="crpm-sec">${t("doctrine")}</div>
-        <p>${pick(entry.doctrine)}</p>
-
-        <div class="crpm-sec">${t("application")}</div>
-        <p>${pick(entry.application)}</p>
-
-        <div class="crpm-box">
-          <div class="crpm-kicker">${t("reflection")}</div>
-          <p style="margin:6px 0 0;">${pick(entry.reflection)}</p>
-        </div>
-
-        <div class="crpm-prayer">
-          <div class="crpm-kicker">${t("prayer")}</div>
-          <p style="margin:6px 0 0;">“${pick(entry.prayer)}”</p>
-        </div>
-      </article>
-
-      <aside class="crpm-author">
-        <div class="crpm-kicker">${t("aboutAuthor")}</div>
-        <h4 style="margin:6px 0 6px;font-size:20px;">${pick(entry.scholar)}</h4>
-        <p style="margin:0;">${pick(entry.authorBio)}</p>
-      </aside>
-    `;
-
-    wrap.querySelectorAll("[data-slot]").forEach((b) =>
-      b.addEventListener("click", () => {
-        localStorage.setItem(SLOT_KEY, b.dataset.slot);
-        renderEditorialDevotion();
-      })
-    );
-    wrap.querySelector("[data-listen]")?.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const text = [
-        pick(entry.title),
-        ...expoList,
-        pick(entry.doctrine),
-        pick(entry.application),
-        pick(entry.prayer)
-      ].join(" ");
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang === "hi" ? "hi-IN" : "en-US";
-      window.speechSynthesis.speak(utter);
-    });
-    wrap.querySelector("[data-catechism]")?.addEventListener("click", openCatechismTab);
-    wrap
+        .crpm
