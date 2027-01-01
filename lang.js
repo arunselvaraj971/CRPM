@@ -1,18 +1,18 @@
-// CRPM All-in-One: Sticky Top Nav Router, Single Bar, Isolated Sections, 20-Q Catechism, EN/HI Audio + Transcript, Gmail Gate + Admin Lock
+// CRPM All-in-One (v3): Single Top Nav, Isolated Sections, 20-Q Catechism, EN/HI Audio + Transcript, Gmail Gate + Admin Lock
 (function () {
+  if (window.__CRPM_LANG_V3_LOADED__) return;
+  window.__CRPM_LANG_V3_LOADED__ = true;
+
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_EMAIL = "admin@crpm.org";
   const ADMIN_PASSWORD = "";
-  const GOOGLE_CLIENT_ID = "";
 
   const ADMIN_KEY = "crpm_is_admin";
   const ADMIN_USER_KEY = "crpm_admin_user";
   const GMAIL_VERIFIED_KEY = "crpm_gmail_verified_v1";
-  const READ_KEY = "crpm_read_devotions_v1";
-  const SLOT_KEY = "crpm_devotion_slot_v1";
   const LANG_KEY = "crpm_lang";
   const TAB_KEY = "crpm_active_tab_v1";
-  const DEVOTIONS_JSON_URL = "./devotions-365.json";
+  const PRAYERS_KEY = "crpm_prayers_v1";
 
   const NAV_ORDER = [
     { id: "devotional", en: "Devotional", hi: "भक्ति-वचन", match: ["devotional", "भक्ति"] },
@@ -107,83 +107,47 @@
   };
 
   let syncing = false;
+  let routing = false;
   let timer = null;
-  let obs = null;
+  let observer = null;
   let catechismFilter = "";
   let openCatechismIds = new Set([1]);
-  let routingClick = false;
 
-  function getLang() {
-    try {
-      const v = localStorage.getItem(LANG_KEY);
-      return v === "en" || v === "hi" ? v : "hi";
-    } catch {
-      return "hi";
-    }
-  }
+  const safeGet = (k, d = "") => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const safeDel = (k) => { try { localStorage.removeItem(k); } catch {} };
 
-  function t(key) {
-    const lang = getLang();
-    return (I18N[lang] && I18N[lang][key]) || I18N.en[key];
-  }
-
-  function getActiveTab() {
-    try {
-      const v = localStorage.getItem(TAB_KEY);
-      return NAV_ORDER.some((n) => n.id === v) ? v : "devotional";
-    } catch {
-      return "devotional";
-    }
-  }
-
-  function isAdmin() {
-    return localStorage.getItem(ADMIN_KEY) === "true";
-  }
-
-  function triggerHostTab(tabId) {
-    const def = NAV_ORDER.find((n) => n.id === tabId);
-    if (!def) return false;
-    const candidates = Array.from(document.querySelectorAll("button, a, [role='tab']"));
-    const match = candidates.find((el) => {
-      if (el.closest("#crpm-single-nav, #crpm-fallback-router")) return false;
-      const dt = (el.getAttribute("data-tab") || "").toLowerCase();
-      if (dt && def.match.some((m) => dt.includes(m))) return true;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      return txt && def.match.some((m) => txt === m || txt.startsWith(m + " "));
-    });
-    if (match) {
-      routingClick = true;
-      try { match.click(); } finally { setTimeout(() => { routingClick = false; }, 50); }
-      return true;
-    }
-    return false;
-  }
-
-  function setActiveTab(tabId) {
-    if (!NAV_ORDER.some((n) => n.id === tabId)) return;
-    try { localStorage.setItem(TAB_KEY, tabId); } catch {}
-    triggerHostTab(tabId);
-    runSync();
-  }
+  const getLang = () => (safeGet(LANG_KEY, "hi") === "en" ? "en" : "hi");
+  const t = (key) => (I18N[getLang()] && I18N[getLang()][key]) || I18N.en[key];
+  const isAdmin = () => safeGet(ADMIN_KEY) === "true";
+  const getActiveTab = () => {
+    const v = safeGet(TAB_KEY, "devotional");
+    return NAV_ORDER.some((n) => n.id === v) ? v : "devotional";
+  };
 
   function ensureStyles() {
-    if (document.getElementById("crpm-router-style")) return;
+    if (document.getElementById("crpm-v3-style")) return;
     const style = document.createElement("style");
-    style.id = "crpm-router-style";
+    style.id = "crpm-v3-style";
     style.textContent = `
+      #btnOpenSolaRoom, #crpm-module-bar, #desktopNav, #mobileNav,
+      [data-tab="crpm"], [data-tab="cpmr"], [data-tab="sola"],
+      [data-nav="crpm"], [data-nav="cpmr"], [data-nav="sola"] {
+        display: none !important;
+      }
       #crpm-single-nav {
-        position: sticky; top: 0; z-index: 40;
+        position: sticky; top: 64px; z-index: 35;
         display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-        padding: 10px 16px; margin: 0 auto 12px; max-width: 1120px;
-        background: rgba(252,251,247,0.96); backdrop-filter: blur(8px);
-        border-bottom: 1px solid #e5e0d5;
+        padding: 10px 16px; margin: 0 auto 12px; max-width: 1280px;
+        background: rgba(248,244,236,0.96); backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(20,29,43,0.12);
       }
       .crpm-nav-pill {
-        border: 1px solid #d6cbb8; background: #fff; color: #1f2421;
+        border: 1px solid #d6cbb8; background: #fff; color: #141d2b;
         padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
       }
       .crpm-nav-pill.active {
-        background: #0f172a; color: #fbbf24; border-color: #0f172a;
+        background: #141d2b; color: #f2e2be; border-color: #141d2b;
       }
       .crpm-isolated-panel {
         background: #fcfbf7; border: 1px solid #e7e2d6; border-radius: 20px; padding: 20px; margin: 12px 0 24px;
@@ -192,338 +156,29 @@
       .crpm-cat-search { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; min-width: 220px; font-size: 14px; }
       .crpm-cat-list { display: grid; gap: 10px; }
       .crpm-cat-card { background: #fff; border: 1px solid #e5e0d5; border-radius: 14px; padding: 14px 16px; }
-      .crpm-cat-meta { font-size: 11px; font-weight: 700; color: #9a6b2f; text-transform: uppercase; }
-      .crpm-cat-card h4 { margin: 4px 0 8px; font-size: 16px; color: #1f2421; }
-      .crpm-cat-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+      .crpm-cat-meta { font-size: 11px; font-weight: 700; color: #8f6a29; text-transform: uppercase; }
+      .crpm-cat-card h4 { margin: 4px 0 8px; font-size: 16px; color: #141d2b; }
+      .crpm-cat-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #141d2b; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
       .crpm-cat-ans { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #334155; }
     `;
     document.head.appendChild(style);
   }
 
-  function cleanLegacyBars() {
-    document.querySelectorAll("#crpm-module-bar").forEach((el) => el.remove());
-    // Hide the app's old duplicate nav row inside header/main so only #crpm-single-nav is visible
-    document.querySelectorAll("header nav, #desktopNav").forEach((nav) => {
-      if (nav.id === "crpm-single-nav") return;
-      const txt = (nav.textContent || "").toLowerCase();
-      if (txt.includes("reformed library") || txt.includes("members") || txt.includes("devotional")) {
-        nav.style.display = "none";
-      }
-    });
-    document.querySelectorAll("button, a").forEach((el) => {
-      if (el.closest("#crpm-single-nav")) return;
+  function triggerHostTab(tabId) {
+    const def = NAV_ORDER.find((n) => n.id === tabId);
+    if (!def) return false;
+    const match = Array.from(document.querySelectorAll("button, a, [role='tab']")).find((el) => {
+      if (el.closest("#crpm-single-nav, #crpm-fallback-router, header")) return false;
+      const dt = (el.getAttribute("data-tab") || "").toLowerCase();
+      if (dt && def.match.some((m) => dt.includes(m))) return true;
       const txt = (el.textContent || "").trim().toLowerCase();
-      if (txt === "reformed library" || txt === "members" || txt === "सदस्य" || txt === "रिफॉर्म्ड पुस्तकालय") {
-        el.style.display = "none";
-      }
+      return txt && def.match.some((m) => txt === m || txt.startsWith(m + " "));
     });
+    if (!match) return false;
+    routing = true;
+    try { match.click(); } finally { setTimeout(() => { routing = false; }, 60); }
+    return true;
   }
 
-  function renderTopNav() {
-    cleanLegacyBars();
-    const lang = getLang();
-    const activeTab = getActiveTab();
-    const header = document.querySelector("header");
-    const main = document.getElementById("appMain") || document.querySelector("main");
-
-    let bar = document.getElementById("crpm-single-nav");
-    if (!bar) {
-      bar = document.createElement("nav");
-      bar.id = "crpm-single-nav";
-      bar.className = "notranslate";
-      bar.setAttribute("aria-label", "Primary Navigation");
-    }
-
-    if (header && header.parentNode) {
-      if (bar.parentNode !== header.parentNode || bar.previousElementSibling !== header) {
-        header.insertAdjacentElement("afterend", bar);
-      }
-    } else if (main && main.parentNode && bar.parentNode !== main.parentNode) {
-      main.parentNode.insertBefore(bar, main);
-    }
-
-    bar.innerHTML = NAV_ORDER.map((item) => {
-      const label = lang === "hi" ? item.hi : item.en;
-      const active = item.id === activeTab ? "active" : "";
-      return `<button type="button" data-crpm-tab="${item.id}" class="crpm-nav-pill ${active}">${label}</button>`;
-    }).join("");
-
-    bar.querySelectorAll("[data-crpm-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => setActiveTab(btn.dataset.crpm-tab));
-    });
-  }
-
-  function renderFallbackPanel(tabId) {
-    const host = document.getElementById("appMain") || document.querySelector("main");
-    if (!host) return;
-    let panel = document.getElementById("crpm-fallback-router");
-    if (!panel) {
-      panel = document.createElement("section");
-      panel.id = "crpm-fallback-router";
-      panel.className = "crpm-isolated-panel notranslate";
-      host.appendChild(panel);
-    }
-
-    const lang = getLang();
-
-    if (tabId === "catechism") {
-      const qLower = catechismFilter.trim().toLowerCase();
-      const items = CATECHISM_QA.filter((row) => {
-        if (!qLower) return true;
-        return [row.q, row.topicEn, row.topicHi, row.enQ, row.hiQ, row.enA, row.hiA]
-          .some((v) => String(v).toLowerCase().includes(qLower));
-      });
-      panel.innerHTML = `
-        <div class="crpm-cat-head">
-          <div>
-            <h3 style="margin:0;font-size:22px;">${t("catechismTitle")} (${items.length}/${CATECHISM_QA.length})</h3>
-            <p style="margin:4px 0 0;font-size:14px;color:#475569;">${t("catechismSub")}</p>
-          </div>
-          <input id="crpm-cat-search" type="search" value="${catechismFilter.replace(/"/g, "&quot;")}" placeholder="${t("searchPlaceholder")}" class="crpm-cat-search" />
-        </div>
-        <div class="crpm-cat-list">
-          ${items.map((row) => {
-            const isOpen = openCatechismIds.has(row.q);
-            return `
-              <article class="crpm-cat-card">
-                <div class="crpm-cat-meta">Q${row.q} • ${lang === "hi" ? row.topicHi : row.topicEn}</div>
-                <h4>${lang === "hi" ? row.hiQ : row.enQ}</h4>
-                <button type="button" data-cat-toggle="${row.q}" class="crpm-cat-btn">${isOpen ? t("hideAnswer") : t("showAnswer")}</button>
-                ${isOpen ? `<p class="crpm-cat-ans">${lang === "hi" ? row.hiA : row.enA}</p>` : ""}
-              </article>
-            `;
-          }).join("")}
-        </div>
-      `;
-      panel.querySelector("#crpm-cat-search")?.addEventListener("input", (e) => {
-        catechismFilter = e.target.value || "";
-        renderFallbackPanel("catechism");
-      });
-      panel.querySelectorAll("[data-cat-toggle]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const q = Number(btn.dataset.catToggle);
-          if (openCatechismIds.has(q)) openCatechismIds.delete(q);
-          else openCatechismIds.add(q);
-          renderFallbackPanel("catechism");
-        });
-      });
-      return;
-    }
-
-    if (tabId === "prayer") {
-      const saved = JSON.parse(localStorage.getItem("crpm_prayers_v1") || "[]");
-      panel.innerHTML = `
-        <h3 style="margin:0 0 6px;font-size:22px;">${t("prayerTitle")}</h3>
-        <p style="margin:0 0 14px;color:#475569;">${t("prayerSub")}</p>
-        <form id="crpm-prayer-form" style="display:grid;gap:10px;margin-bottom:16px;">
-          <input id="crpm-pr-name" type="text" placeholder="${t("prayerName")}" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;" />
-          <textarea id="crpm-pr-text" rows="3" required placeholder="${t("prayerText")}" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;"></textarea>
-          <button type="submit" style="justify-self:start;padding:9px 16px;border:none;border-radius:10px;background:#0f172a;color:#fbbf24;font-weight:600;cursor:pointer;">${t("prayerSubmit")}</button>
-        </form>
-        <div style="display:grid;gap:10px;">
-          ${saved.map((p) => `<div class="crpm-cat-card"><strong>${p.name || "Member"}</strong><p style="margin:6px 0 0;">${p.text}</p></div>`).join("")}
-        </div>
-      `;
-      panel.querySelector("#crpm-prayer-form")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = (panel.querySelector("#crpm-pr-name")?.value || "").trim();
-        const text = (panel.querySelector("#crpm-pr-text")?.value || "").trim();
-        if (!text) return;
-        const next = [{ name, text, at: Date.now() }, ...saved];
-        localStorage.setItem("crpm_prayers_v1", JSON.stringify(next));
-        renderFallbackPanel("prayer");
-      });
-      return;
-    }
-
-    const titles = {
-      announcements: t("announcementsTitle"),
-      calendar: t("calendarTitle"),
-      photos: t("photosTitle"),
-      quizzes: t("quizzesTitle")
-    };
-    panel.innerHTML = `<h3 style="margin:0 0 8px;font-size:22px;">${titles[tabId] || tabId}</h3><p style="margin:0;color:#475569;">${lang === "hi" ? "यह अनुभाग अलग से दिखाया जा रहा है।" : "This section is isolated in its own view."}</p>`;
-  }
-
-  function isolateSections() {
-    const activeTab = getActiveTab();
-    const host = document.getElementById("appMain") || document.querySelector("main");
-    const fallback = document.getElementById("crpm-fallback-router");
-    if (!host) return;
-
-    let visibleHostMatch = false;
-    Array.from(host.children).forEach((child) => {
-      if (child.id === "crpm-fallback-router" || child.id === "crpm-single-nav") return;
-      const hay = `${child.id || ""} ${child.className || ""} ${child.getAttribute("data-tab") || ""} ${(child.textContent || "").slice(0, 140)}`.toLowerCase();
-      const def = NAV_ORDER.find((n) => n.id === activeTab);
-      const matchesActive = def ? def.match.some((m) => hay.includes(m)) : false;
-
-      if (activeTab === "devotional") {
-        const isOther = ["prayer", "announce", "calendar", "photo", "catechism", "quiz", "प्रार्थना", "घोषणा", "कैलेंडर", "फ़ोटो", "धर्मशिक्षा", "क्विज़"].some((k) => hay.includes(k));
-        child.style.display = isOther ? "none" : "";
-        if (!isOther) visibleHostMatch = true;
-      } else {
-        child.style.display = matchesActive ? "" : "none";
-        if (matchesActive) visibleHostMatch = true;
-      }
-    });
-
-    if (fallback) {
-      if (activeTab === "devotional") {
-        fallback.style.display = "none";
-      } else if (activeTab === "catechism" || activeTab === "prayer" || !visibleHostMatch) {
-        renderFallbackPanel(activeTab);
-        fallback.style.display = "";
-      } else {
-        fallback.style.display = "none";
-      }
-    }
-  }
-
-  function ensureHeaderControls() {
-    const header = document.querySelector("header");
-    if (!header) return;
-
-    let langBtn = document.getElementById("langToggle");
-    if (!langBtn) {
-      langBtn = document.createElement("button");
-      langBtn.id = "langToggle";
-      langBtn.type = "button";
-      langBtn.className = "notranslate px-3 py-1.5 rounded-full bg-white text-slate-900 border border-amber-500/60 text-xs font-semibold shadow";
-      langBtn.addEventListener("click", () => {
-        const next = getLang() === "hi" ? "en" : "hi";
-        try { localStorage.setItem(LANG_KEY, next); } catch {}
-        document.documentElement.lang = next;
-        runSync();
-      });
-    }
-    if (langBtn.parentNode !== header) header.appendChild(langBtn);
-    langBtn.textContent = t("langBtn");
-
-    let admBtn = document.getElementById("crpm-admin-toggle");
-    if (!admBtn) {
-      admBtn = document.createElement("button");
-      admBtn.id = "crpm-admin-toggle";
-      admBtn.type = "button";
-      admBtn.className = "notranslate px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-500/60 bg-slate-900 text-amber-300 shadow";
-      admBtn.addEventListener("click", () => {
-        if (isAdmin()) {
-          localStorage.removeItem(ADMIN_KEY);
-          localStorage.removeItem(ADMIN_USER_KEY);
-          runSync();
-          return;
-        }
-        openAdminModal();
-      });
-    }
-    if (admBtn.parentNode !== header) header.appendChild(admBtn);
-    admBtn.textContent = isAdmin() ? t("adminOn") : t("adminLogin");
-  }
-
-  function openAdminModal() {
-    if (document.getElementById("crpm-admin-modal")) return;
-    const modal = document.createElement("div");
-    modal.id = "crpm-admin-modal";
-    modal.className = "notranslate";
-    modal.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;";
-    modal.innerHTML = `
-      <div style="background:#fcfbf7;color:#1f2421;max-width:380px;width:100%;border-radius:20px;padding:22px;">
-        <h3 style="margin:0 0 12px;font-size:20px;">${t("adminModalTitle")}</h3>
-        <input id="crpm-adm-email" type="email" value="${ADMIN_EMAIL}" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;" />
-        <input id="crpm-adm-pass" type="password" placeholder="${t("adminPassLabel")}" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;" />
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button id="crpm-adm-cancel" type="button" style="padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;">${t("adminCancel")}</button>
-          <button id="crpm-adm-submit" type="button" style="padding:8px 14px;border-radius:10px;border:none;background:#0f172a;color:#fbbf24;font-weight:600;">${t("adminSubmit")}</button>
-        </div>
-        <div id="crpm-adm-err" style="color:#b91c1c;font-size:13px;margin-top:8px;"></div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-    modal.querySelector("#crpm-adm-cancel")?.addEventListener("click", () => modal.remove());
-    modal.querySelector("#crpm-adm-submit")?.addEventListener("click", async () => {
-      const email = (modal.querySelector("#crpm-adm-email")?.value || "").trim().toLowerCase();
-      const secret = (modal.querySelector("#crpm-adm-pass")?.value || "").trim();
-      const ok = typeof window.CRPM_AUTH_VERIFY === "function"
-        ? Boolean(await window.CRPM_AUTH_VERIFY({ email, password: secret }))
-        : (email === ADMIN_EMAIL.toLowerCase() && ((ADMIN_PASSWORD && secret === ADMIN_PASSWORD) || secret === ADMIN_PIN));
-      if (!ok) {
-        const err = modal.querySelector("#crpm-adm-err");
-        if (err) err.textContent = t("adminInvalid");
-        return;
-      }
-      localStorage.setItem(ADMIN_KEY, "true");
-      localStorage.setItem(ADMIN_USER_KEY, email);
-      modal.remove();
-      runSync();
-    });
-  }
-
-  function mountGmailGateOnce() {
-    try { if (localStorage.getItem(GMAIL_VERIFIED_KEY)) return; } catch { return; }
-    if (document.getElementById("crpm-gmail-gate")) return;
-    const overlay = document.createElement("div");
-    overlay.id = "crpm-gmail-gate";
-    overlay.className = "notranslate";
-    overlay.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.82);display:flex;align-items:center;justify-content:center;padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:#fcfbf7;color:#1f2421;max-width:400px;width:100%;border-radius:20px;padding:24px;">
-        <h3 style="margin:0 0 8px;">${t("gmailGateTitle")}</h3>
-        <p style="margin:0 0 12px;font-size:14px;">${t("gmailGateDesc")}</p>
-        <input id="crpm-gmail-input" type="email" placeholder="name@gmail.com" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;" />
-        <button id="crpm-gmail-submit" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;background:#0f172a;color:#fbbf24;font-weight:600;">${t("gmailContinue")}</button>
-        <div id="crpm-gmail-err" style="color:#b91c1c;font-size:13px;margin-top:8px;"></div>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-    overlay.querySelector("#crpm-gmail-submit")?.addEventListener("click", () => {
-      const email = (overlay.querySelector("#crpm-gmail-input")?.value || "").trim().toLowerCase();
-      if (!email.endsWith("@gmail.com") || email.length < 11) {
-        const err = overlay.querySelector("#crpm-gmail-err");
-        if (err) err.textContent = t("gmailInvalid");
-        return;
-      }
-      localStorage.setItem(GMAIL_VERIFIED_KEY, JSON.stringify({ email, at: Date.now() }));
-      overlay.remove();
-    });
-    void GOOGLE_CLIENT_ID;
-    void DEVOTIONS_JSON_URL;
-    void READ_KEY;
-    void SLOT_KEY;
-  }
-
-  function runSync() {
-    if (syncing || routingClick) return;
-    syncing = true;
-    if (obs) obs.disconnect();
-    try {
-      ensureStyles();
-      mountGmailGateOnce();
-      ensureHeaderControls();
-      renderTopNav();
-      isolateSections();
-    } finally {
-      syncing = false;
-      if (obs && document.body) {
-        obs.observe(document.body, { childList: true, subtree: true });
-      }
-    }
-  }
-
-  obs = new MutationObserver((mutations) => {
-    if (routingClick) return;
-    const onlyOwn = mutations.every((m) => {
-      const n = m.target && m.target.nodeType === 1 ? m.target : m.target?.parentElement;
-      return n && Boolean(n.closest("#crpm-single-nav, #crpm-fallback-router, #crpm-gmail-gate, #crpm-admin-modal"));
-    });
-    if (!onlyOwn) {
-      clearTimeout(timer);
-      timer = setTimeout(runSync, 200);
-    }
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runSync);
-  } else {
-    runSync();
-  }
-})();
+  function setActiveTab(tabId) {
+    if (!NAV_ORDER.some((n
