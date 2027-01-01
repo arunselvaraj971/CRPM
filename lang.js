@@ -1,9 +1,10 @@
-// CRPM All-in-One: Editorial Devotions (Edwards 1 Pet 1:8), Full Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
+// CRPM All-in-One: Editorial Devotions (365-Day Morning/Evening + Edwards 1 Pet 1:8), Full Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_KEY = "crpm_is_admin";
   const READ_KEY = "crpm_read_devotions_v1";
   const SLOT_KEY = "crpm_devotion_slot_v1";
+  const DEVOTIONS_JSON_URL = "./devotions-365.json";
 
   const I18N = {
     en: {
@@ -48,7 +49,7 @@
     }
   };
 
-  const DEVOTIONS = [
+  const FALLBACK_DEVOTIONS = [
     {
       day: 4,
       scholar: { en: "Jonathan Edwards", hi: "जोनाथन एडवर्ड्स" },
@@ -134,6 +135,69 @@
     }
   ];
 
+  const ROTATING_AUTHORS = [
+    { en: "John Calvin", hi: "जॉन कैल्विन", bookEn: "INSTITUTES OF THE CHRISTIAN RELIGION", bookHi: "ईसाई धर्म के सिद्धांत" },
+    { en: "John Owen", hi: "जॉन ओवेन", bookEn: "COMMUNION WITH GOD", bookHi: "परमेश्वर के साथ संगति" },
+    { en: "John Bunyan", hi: "जॉन बनियन", bookEn: "THE PILGRIM'S PROGRESS", bookHi: "तीर्थयात्री की यात्रा" },
+    { en: "Thomas Watson", hi: "थॉमस वाटसन", bookEn: "A BODY OF DIVINITY", bookHi: "धर्मशास्त्र का सार" },
+    { en: "J. C. Ryle", hi: "जे. सी. राइल", bookEn: "HOLINESS", bookHi: "पवित्रता" }
+  ];
+
+  let devotionsCache = null;
+  let devotionsFetchStarted = false;
+
+  function getDayOfYear(date = new Date()) {
+    const start = new Date(date.getFullYear(), 0, 0);
+    return Math.min(365, Math.max(1, Math.floor((date - start) / 86400000)));
+  }
+
+  function getDefaultSlot(date = new Date()) {
+    return date.getHours() < 17 ? "morning" : "evening";
+  }
+
+  async function ensureDevotions365() {
+    if (devotionsCache || devotionsFetchStarted) return devotionsCache;
+    devotionsFetchStarted = true;
+    try {
+      const res = await fetch(DEVOTIONS_JSON_URL, { cache: "no-cache" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          devotionsCache = data;
+          renderEditorialDevotion();
+        }
+      }
+    } catch {
+      // Keep fallback devotions when JSON file is not yet added
+    }
+    return devotionsCache;
+  }
+
+  function getEntryForDayAndSlot(dayOfYear, slot) {
+    if (Array.isArray(devotionsCache) && devotionsCache.length > 0) {
+      const record =
+        devotionsCache.find((item) => Number(item.day) === dayOfYear) ||
+        devotionsCache[(dayOfYear - 1) % devotionsCache.length];
+      const slotEntry = record && (record[slot] || record.morning || record.evening);
+      if (slotEntry) {
+        return { day: Number(record.day) || dayOfYear, ...slotEntry };
+      }
+    }
+
+    if (dayOfYear === 4 && slot === "morning") {
+      return FALLBACK_DEVOTIONS[0];
+    }
+
+    const base = FALLBACK_DEVOTIONS[(dayOfYear + (slot === "evening" ? 1 : 0)) % FALLBACK_DEVOTIONS.length];
+    const author = ROTATING_AUTHORS[(dayOfYear * 2 + (slot === "evening" ? 1 : 0)) % ROTATING_AUTHORS.length];
+    return {
+      ...base,
+      day: dayOfYear,
+      scholar: { en: author.en, hi: author.hi },
+      book: { en: `${author.bookEn} • DAY ${dayOfYear}`, hi: `${author.bookHi} • दिन ${dayOfYear}` }
+    };
+  }
+
   function getLang() {
     try {
       return localStorage.getItem("crpm_lang") === "hi" ? "hi" : "en";
@@ -149,6 +213,7 @@
 
   function pick(obj) {
     if (!obj) return "";
+    if (typeof obj === "string") return obj;
     const lang = getLang();
     return obj[lang] || obj.en || "";
   }
@@ -364,13 +429,17 @@
   }
 
   function renderEditorialDevotion() {
+    ensureDevotions365();
     const host = document.getElementById("appMain") || document.querySelector("main");
     if (!host) return;
 
     const lang = getLang();
-    const entry = DEVOTIONS[0];
-    const slot = localStorage.getItem(SLOT_KEY) || "morning";
-    const readKey = `day-${entry.day}-${slot}`;
+    const now = new Date();
+    const dayOfYear = getDayOfYear(now);
+    const savedSlot = localStorage.getItem(SLOT_KEY);
+    const slot = savedSlot === "morning" || savedSlot === "evening" ? savedSlot : getDefaultSlot(now);
+    const entry = getEntryForDayAndSlot(dayOfYear, slot);
+    const readKey = `day-${dayOfYear}-${slot}`;
     const readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
 
     let wrap = document.getElementById("crpm-editorial-devotion");
@@ -381,14 +450,16 @@
       host.prepend(wrap);
     }
 
-    const paras = (entry.exposition[lang] || entry.exposition.en).map((p) => `<p>${p}</p>`).join("");
+    const rawExpo = entry.exposition?.[lang] || entry.exposition?.en || entry.exposition || [];
+    const expoList = Array.isArray(rawExpo) ? rawExpo : [rawExpo];
+    const paras = expoList.map((p) => `<p>${p}</p>`).join("");
     const slotLabel = slot === "morning" ? t("morning") : t("evening");
 
     wrap.innerHTML = `
-      <div class="crpm-hero" style="background-image:url('${entry.heroImage}')">
+      <div class="crpm-hero" style="background-image:url('${entry.heroImage || "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"}')">
         <div class="crpm-hero-inner">
           <div class="crpm-pill-row">
-            <span class="crpm-pill">${lang === "hi" ? `दिन ${entry.day}` : `DAY ${entry.day}`} • ${slotLabel.toUpperCase()} ${t("readingSuffix")}</span>
+            <span class="crpm-pill">${lang === "hi" ? `दिन ${dayOfYear}` : `DAY ${dayOfYear}`} • ${slotLabel.toUpperCase()} ${t("readingSuffix")}</span>
             <span class="crpm-pill">${pick(entry.scholar)}</span>
           </div>
           <h2>${pick(entry.title)}</h2>
@@ -447,7 +518,7 @@
       window.speechSynthesis.cancel();
       const text = [
         pick(entry.title),
-        ...(entry.exposition[lang] || entry.exposition.en),
+        ...expoList,
         pick(entry.doctrine),
         pick(entry.application),
         pick(entry.prayer)
@@ -457,50 +528,4 @@
       window.speechSynthesis.speak(utter);
     });
     wrap.querySelector("[data-catechism]")?.addEventListener("click", openCatechismTab);
-    wrap.querySelector("[data-read]")?.addEventListener("click", () => {
-      if (readSet.has(readKey)) readSet.delete(readKey);
-      else readSet.add(readKey);
-      localStorage.setItem(READ_KEY, JSON.stringify([...readSet]));
-      renderEditorialDevotion();
-    });
-  }
-
-  let syncing = false;
-  let timer = null;
-
-  function runSync() {
-    if (syncing) return;
-    syncing = true;
-    try {
-      ensureLangToggle();
-      mountAdminToggle();
-      removeSevenDayPlan();
-      renameBibleQuiz();
-      applyRolePermissions();
-      renderEditorialDevotion();
-    } finally {
-      syncing = false;
-    }
-  }
-
-  function scheduleSync() {
-    if (timer) return;
-    timer = setTimeout(() => {
-      timer = null;
-      runSync();
-    }, 150);
-  }
-
-  const obs = new MutationObserver(scheduleSync);
-  const boot = () => {
-    loadAndTriggerTranslate(getLang());
-    runSync();
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-})();
+    wrap
