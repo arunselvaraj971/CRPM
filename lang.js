@@ -406,4 +406,240 @@
         .crpm-sheet p { margin: 0 0 12px; font-size: 16px; line-height: 1.72; color: #2b302c; }
         .crpm-box { background: #f4efe3; border-left: 4px solid #c58b38; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
         .crpm-prayer { background: #f7f6f2; border: 1px solid #e5e0d5; border-radius: 14px; padding: 16px; font-style: italic; }
-        .crpm
+        .crpm-author { margin-top: 14px; background: #f4efe3; border-radius: 18px; padding: 18px; }
+      `;
+      document.head.appendChild(style);
+    }
+  }
+
+  function setGoogleTranslateCookie(lang) {
+    const val = lang === "hi" ? "/en/hi" : "/en/en";
+    document.cookie = "googtrans=" + val + ";path=/";
+    if (location.hostname) document.cookie = "googtrans=" + val + ";path=/;domain=" + location.hostname;
+  }
+
+  function applyGoogleTranslate(lang, tries = 0) {
+    const sel = document.querySelector(".goog-te-combo");
+    if (sel) {
+      if (sel.value !== lang) {
+        sel.value = lang;
+        sel.dispatchEvent(new Event("change"));
+      }
+      return;
+    }
+    if (tries < 12) {
+      setTimeout(() => applyGoogleTranslate(lang, tries + 1), 300);
+    }
+  }
+
+  function loadAndTriggerTranslate(lang) {
+    ensureHindiFontAndCss();
+    document.documentElement.lang = lang;
+    setGoogleTranslateCookie(lang);
+    if (!document.getElementById("google_translate_element")) {
+      const host = document.createElement("div");
+      host.id = "google_translate_element";
+      document.body.appendChild(host);
+      window.googleTranslateElementInit = function () {
+        new google.translate.TranslateElement(
+          { pageLanguage: "en", includedLanguages: "en,hi", autoDisplay: false },
+          "google_translate_element"
+        );
+        applyGoogleTranslate(getLang());
+      };
+      const s = document.createElement("script");
+      s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    applyGoogleTranslate(lang);
+  }
+
+  function ensureLangToggle() {
+    const darkBtn = document.getElementById("darkToggle");
+    if (!darkBtn || document.getElementById("langToggle")) return;
+    const btn = document.createElement("button");
+    btn.id = "langToggle";
+    btn.type = "button";
+    btn.className = "notranslate px-2.5 py-1.5 rounded-full bg-white text-slate-900 border border-amber-500/40 text-xs font-semibold";
+    btn.addEventListener("click", () => {
+      const next = getLang() === "en" ? "hi" : "en";
+      try { localStorage.setItem("crpm_lang", next); } catch {}
+      loadAndTriggerTranslate(next);
+      runSync();
+    });
+    darkBtn.parentNode.insertBefore(btn, darkBtn);
+  }
+
+  function removeSevenDayPlan() {
+    document.querySelectorAll("h1, h2, h3, h4, section, div").forEach((el) => {
+      if (el.closest("#crpm-editorial-devotion")) return;
+      if (el.children.length <= 4 && /7-day morning & evening plan/i.test(el.textContent || "")) {
+        const card = el.closest("section") || el.parentElement;
+        if (card && card.id !== "appMain") card.remove();
+      }
+    });
+  }
+
+  function renameBibleQuiz() {
+    document.querySelectorAll("h1, h2, h3, h4, button, span, a").forEach((el) => {
+      if (el.children.length === 0 && /unlimited bible quiz/i.test(el.textContent || "")) {
+        el.textContent = getLang() === "hi" ? "बाइबल क्विज़" : "Bible Quiz";
+      }
+    });
+  }
+
+  function openCatechismTab() {
+    const target = Array.from(document.querySelectorAll("button, a")).find((el) =>
+      /catechism|धर्मशिक्षा/i.test(el.textContent || "")
+    );
+    if (target) target.click();
+  }
+
+  function renderEditorialDevotion() {
+    ensureDevotions365();
+    const host = document.getElementById("appMain") || document.querySelector("main");
+    if (!host) return;
+
+    const lang = getLang();
+    const now = new Date();
+    const dayOfYear = getDayOfYear(now);
+    const savedSlot = localStorage.getItem(SLOT_KEY);
+    const slot = savedSlot === "morning" || savedSlot === "evening" ? savedSlot : getDefaultSlot(now);
+    const entry = getEntryForDayAndSlot(dayOfYear, slot);
+    const readKey = `day-${dayOfYear}-${slot}`;
+    const readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
+
+    let wrap = document.getElementById("crpm-editorial-devotion");
+    if (!wrap) {
+      wrap = document.createElement("section");
+      wrap.id = "crpm-editorial-devotion";
+      host.prepend(wrap);
+    }
+
+    const rawExpo = entry.exposition?.[lang] || entry.exposition?.en || entry.exposition || [];
+    const expoList = Array.isArray(rawExpo) ? rawExpo : [rawExpo];
+    const paras = expoList.map((p) => `<p>${p}</p>`).join("");
+    const slotLabel = slot === "morning" ? t("morning") : t("evening");
+
+    wrap.innerHTML = `
+      <div class="crpm-hero" style="background-image:url('${entry.heroImage || "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"}')">
+        <div class="crpm-hero-inner">
+          <div class="crpm-pill-row">
+            <span class="crpm-pill">${lang === "hi" ? `दिन ${dayOfYear}` : `DAY ${dayOfYear}`} • ${slotLabel.toUpperCase()} ${t("readingSuffix")}</span>
+            <span class="crpm-pill">${pick(entry.scholar)}</span>
+          </div>
+          <h2>${pick(entry.title)}</h2>
+          <p class="crpm-quote">“${pick(entry.quote)}” — ${pick(entry.scriptureRef)}</p>
+          <div class="crpm-controls">
+            <button type="button" data-slot="morning" class="crpm-btn ${slot === "morning" ? "active" : ""}">☀ ${t("morning")}</button>
+            <button type="button" data-slot="evening" class="crpm-btn ${slot === "evening" ? "active" : ""}">☾ ${t("evening")}</button>
+            <button type="button" data-listen class="crpm-btn">🔊 ${t("listen")}</button>
+            <button type="button" data-catechism class="crpm-btn">${t("practiceCatechism")}</button>
+          </div>
+        </div>
+      </div>
+
+      <article class="crpm-sheet">
+        <div class="crpm-kicker">${pick(entry.book)}</div>
+        <h3 style="margin:6px 0 12px;font-size:26px;">${pick(entry.scholar)} ${t("onWord")} ${pick(entry.scriptureRef)}</h3>
+        <button type="button" data-read class="crpm-btn" style="color:#1f2421;border-color:#d4cfc3;background:#fff;margin-bottom:8px;">
+          ${readSet.has(readKey) ? `✓ ${t("read")}` : `○ ${t("markRead")}`}
+        </button>
+
+        <div class="crpm-sec">${t("exposition")}</div>
+        ${paras}
+
+        <div class="crpm-sec">${t("doctrine")}</div>
+        <p>${pick(entry.doctrine)}</p>
+
+        <div class="crpm-sec">${t("application")}</div>
+        <p>${pick(entry.application)}</p>
+
+        <div class="crpm-box">
+          <div class="crpm-kicker">${t("reflection")}</div>
+          <p style="margin:6px 0 0;">${pick(entry.reflection)}</p>
+        </div>
+
+        <div class="crpm-prayer">
+          <div class="crpm-kicker">${t("prayer")}</div>
+          <p style="margin:6px 0 0;">“${pick(entry.prayer)}”</p>
+        </div>
+      </article>
+
+      <aside class="crpm-author">
+        <div class="crpm-kicker">${t("aboutAuthor")}</div>
+        <h4 style="margin:6px 0 6px;font-size:20px;">${pick(entry.scholar)}</h4>
+        <p style="margin:0;">${pick(entry.authorBio)}</p>
+      </aside>
+    `;
+
+    wrap.querySelectorAll("[data-slot]").forEach((b) =>
+      b.addEventListener("click", () => {
+        localStorage.setItem(SLOT_KEY, b.dataset.slot);
+        renderEditorialDevotion();
+      })
+    );
+    wrap.querySelector("[data-listen]")?.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = [
+        pick(entry.title),
+        ...expoList,
+        pick(entry.doctrine),
+        pick(entry.application),
+        pick(entry.prayer)
+      ].join(" ");
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang === "hi" ? "hi-IN" : "en-US";
+      window.speechSynthesis.speak(utter);
+    });
+    wrap.querySelector("[data-catechism]")?.addEventListener("click", openCatechismTab);
+    wrap.querySelector("[data-read]")?.addEventListener("click", () => {
+      if (readSet.has(readKey)) readSet.delete(readKey);
+      else readSet.add(readKey);
+      localStorage.setItem(READ_KEY, JSON.stringify([...readSet]));
+      renderEditorialDevotion();
+    });
+  }
+
+  let syncing = false;
+  let timer = null;
+
+  function runSync() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      ensureLangToggle();
+      mountAdminToggle();
+      removeSevenDayPlan();
+      renameBibleQuiz();
+      applyDictionaryTranslation();
+      applyRolePermissions();
+      renderEditorialDevotion();
+    } finally {
+      syncing = false;
+    }
+  }
+
+  function scheduleSync() {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      runSync();
+    }, 150);
+  }
+
+  const obs = new MutationObserver(scheduleSync);
+  const boot = () => {
+    loadAndTriggerTranslate(getLang());
+    runSync();
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
