@@ -1,9 +1,10 @@
-// CRPM All-in-One: Full Hindi Translation, Editorial Devotions (365-Day M/E + Edwards 1 Pet 1:8), Admin Lock (Jer29:11) & Prayer-Only Access
+// CRPM All-in-One: Full-Length Devotions, Full-Page Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_KEY = "crpm_is_admin";
   const READ_KEY = "crpm_read_devotions_v1";
   const SLOT_KEY = "crpm_devotion_slot_v1";
+  const LANG_KEY = "crpm_lang";
   const DEVOTIONS_JSON_URL = "./devotions-365.json";
 
   const I18N = {
@@ -51,10 +52,15 @@
     }
   };
 
-  // Built-in instant Hindi dictionary for app navigation, headings, and buttons
   const UI_HI_MAP = {
     "Devotional": "भक्ति-वचन",
+    "CPMR": "सीपीएमआर",
+    "CRPM": "सीआरपीएम",
     "Reformed Library": "रिफॉर्म्ड पुस्तकालय",
+    "Catechism": "धर्मशिक्षा",
+    "Quizzes": "क्विज़",
+    "Install App": "ऐप इंस्टॉल करें",
+    "Sola Room": "सोला रूम",
     "Announcements": "घोषणाएँ",
     "Calendar": "कैलेंडर",
     "Upcoming Church Events": "आगामी कलीसिया कार्यक्रम",
@@ -75,25 +81,36 @@
     "Add Upcoming Event": "आगामी कार्यक्रम जोड़ें",
     "Add Calendar": "कैलेंडर जोड़ें",
     "Add Devotion": "भक्ति-वचन जोड़ें",
-    "Catechism": "धर्मशिक्षा",
     "Bible Quiz": "बाइबल क्विज़",
     "Unlimited Bible Quiz": "बाइबल क्विज़",
-    "Quizzes": "क्विज़",
     "Score": "स्कोर",
     "Next Question": "अगला प्रश्न",
     "Submit": "जमा करें",
     "Search": "खोजें",
     "Home": "होम",
-    "Close": "बंद करें"
+    "Close": "बंद करें",
+    "Morning": "प्रातः",
+    "Evening": "संध्या",
+    "Listen": "सुनें",
+    "Practice Catechism": "धर्मशिक्षा अभ्यास",
+    "Mark Read": "पढ़ा हुआ चिह्नित करें",
+    "Read": "पढ़ा गया",
+    "Exposition of the Text": "वचन की व्याख्या",
+    "Doctrinal Insight": "सिद्धांतिक अंतर्दृष्टि",
+    "Pastoral Application": "आत्मिक प्रयोग",
+    "Heart Reflection": "हृदय का चिंतन",
+    "Guided Prayer": "निर्देशित प्रार्थना",
+    "About Today's Author": "आज के लेखक के बारे में",
+    "Features historic public-domain Reformed classics. Notes & church schedules save locally in your browser.":
+      "ऐतिहासिक सार्वजनिक-डोमेन रिफॉर्म्ड ग्रंथों की विशेषताएँ। नोट्स और कलीसिया कार्यक्रम आपके ब्राउज़र में स्थानीय रूप से सहेजे जाते हैं।"
   };
 
-  const UI_EN_MAP = Object.fromEntries(
-    Object.entries(UI_HI_MAP).map(([en, hi]) => [hi, en])
-  );
+  const UI_EN_MAP = Object.fromEntries(Object.entries(UI_HI_MAP).map(([en, hi]) => [hi, en]));
 
-  const FALLBACK_DEVOTIONS = [
+  const FULL_DEVOTIONS = [
     {
       day: 4,
+      slot: "morning",
       scholar: { en: "Jonathan Edwards", hi: "जोनाथन एडवर्ड्स" },
       book: {
         en: "RELIGIOUS AFFECTIONS (1746, THEMATIC EXPOSITION)",
@@ -137,6 +154,7 @@
     },
     {
       day: 1,
+      slot: "morning",
       scholar: { en: "Charles H. Spurgeon", hi: "चार्ल्स एच. स्पर्जन" },
       book: { en: "FAITH'S CHECKBOOK (1892)", hi: "फेथ्स चेकबुक (1892)" },
       title: { en: "Grace Sufficient for Every Day", hi: "हर दिन के लिए पर्याप्त अनुग्रह" },
@@ -145,48 +163,87 @@
         en: "My grace is sufficient for you, for my power is made perfect in weakness.",
         hi: "मेरा अनुग्रह तेरे लिए बहुत है, क्योंकि मेरी सामर्थ निर्बलता में सिद्ध होती है।"
       },
-      heroImage: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80",
+      heroImage: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80",
       exposition: {
         en: [
-          "Christ answers weakness not by erasing every trial in advance, but by giving sustaining grace that holds the believer steady."
+          "Paul does not ask for the thorn to be explained away in theory; he asks for it to be removed. Yet Christ answers with something far richer than immediate relief: the steady presence of enabling grace.",
+          "When strength runs thin, believers often assume ministry or obedience must pause. Scripture reverses that logic—human frailty exposes that sustaining power belongs to Christ alone."
         ],
         hi: [
-          "मसीह निर्बलता का उत्तर हर परीक्षा को पहले से मिटाकर नहीं, बल्कि ऐसा अनुग्रह देकर देते हैं जो विश्वासी को स्थिर रखता है।"
+          "पौलुस काँटे की केवल सैद्धांतिक व्याख्या नहीं माँगता; मसीह उसे समर्थ बनाने वाले अनुग्रह की निरंतर उपस्थिति देते हैं।",
+          "जब हमारी शक्ति घटती है, तो विश्वासी अक्सर सोचते हैं कि सेवा या आज्ञाकारिता रुक जानी चाहिए। शास्त्र इस तर्क को पलट देता है—मानव निर्बलता यह दिखाती है कि थामे रखने वाली सामर्थ केवल मसीह की है।"
         ]
       },
       doctrine: {
-        en: "Reformed grace is sovereign and operative, perfecting Christ's strength in our dependence.",
-        hi: "रिफॉर्म्ड अनुग्रह संप्रभु और सक्रिय है, जो हमारी निर्भरता में मसीह की सामर्थ को सिद्ध करता है।"
+        en: "Reformed theology insists on the monarchic character of grace: justification and sanctification are not co-authored by human merit. Even our capacity to endure affliction is a gift preserved by the ascended Savior.",
+        hi: "रिफॉर्म्ड धर्मशास्त्र अनुग्रह की संप्रभुता पर ज़ोर देता है: धार्मिकता और पवित्रीकरण मानव योग्यता से नहीं बनते। क्लेश सहने की हमारी क्षमता भी स्वर्गारोहित उद्धारकर्ता द्वारा सुरक्षित एक उपहार है।"
       },
       application: {
-        en: "Bring your sharpest burden to Christ in prayer before trying to solve everything alone.",
-        hi: "सब कुछ अकेले हल करने से पहले अपना सबसे बड़ा बोझ प्रार्थना में मसीह के सामने रखें।"
+        en: "Name the exact bottleneck or anxiety pressing on you before opening messages today. Bring that limitation explicitly to Christ instead of pretending you are self-sufficient.",
+        hi: "आज संदेश खोलने से पहले उस बाधा या चिंता का स्पष्ट नाम लें जो आप पर दबाव डाल रही है। आत्मनिर्भर होने का दिखावा करने के बजाय उस सीमा को मसीह के सामने रखें।"
       },
       reflection: {
-        en: "Where am I hiding my weakness instead of bringing it to Christ?",
-        hi: "मसीह के पास लाने के बजाय मैं अपनी निर्बलता कहाँ छिपा रहा हूँ?"
+        en: "Where am I trying to prove my own strength instead of leaning on Christ's sufficiency?",
+        hi: "मसीह की पर्याप्तता पर टिकने के बजाय मैं कहाँ अपनी ही सामर्थ सिद्ध करने का प्रयास कर रहा हूँ?"
       },
       prayer: {
-        en: "Lord Jesus, let Your sufficient grace uphold me through every hour today. Amen.",
-        hi: "प्रभु यीशु, आज के हर प्रहर में आपका पर्याप्त अनुग्रह मुझे थामे रखे। आमीन।"
+        en: "Lord Jesus, when my strength fails, let Your power rest upon me in quiet trust and steady obedience. Amen.",
+        hi: "प्रभु यीशु, जब मेरी सामर्थ घट जाए, तो शांत भरोसे और स्थिर आज्ञाकारिता के साथ अपनी सामर्थ मुझ पर ठहराए रखें। आमीन।"
       },
       authorBio: {
-        en: "Charles Haddon Spurgeon (1834–1892) pastored the Metropolitan Tabernacle in London.",
-        hi: "चार्ल्स हैडन स्पर्जन (1834–1892) लंदन के मेट्रोपॉलिटन टैबरनेकल के पास्टर थे।"
+        en: "Charles Haddon Spurgeon (1834–1892) pastored the Metropolitan Tabernacle in London and authored Faith's Checkbook.",
+        hi: "चार्ल्स हैडन स्पर्जन (1834–1892) लंदन के मेट्रोपॉलिटन टैबरनेकल के पास्टर थे और 'फेथ्स चेकबुक' के लेखक हैं।"
+      }
+    },
+    {
+      day: 1,
+      slot: "evening",
+      scholar: { en: "John Calvin", hi: "जॉन कैल्विन" },
+      book: { en: "INSTITUTES OF THE CHRISTIAN RELIGION", hi: "ईसाई धर्म के सिद्धांत" },
+      title: { en: "Resting in Covenant Care", hi: "वाचा की देखभाल में विश्राम" },
+      scriptureRef: { en: "PSALM 4:8", hi: "भजन संहिता 4:8" },
+      quote: {
+        en: "In peace I will both lie down and sleep, for you alone, O Lord, make me dwell in safety.",
+        hi: "मैं शान्ति से लेटूँगा और सो जाऊँगा, क्योंकि हे यहोवा, केवल तू ही मुझे एकान्त में सुरक्षित रखता है।"
+      },
+      heroImage: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80",
+      exposition: {
+        en: [
+          "Evening exposes every unfinished task and unresolved concern. David lays down both his achievements and his anxieties because sleep is an act of confession: God governs the world while we rest.",
+          "True peace at night does not come from pretending today was spotless, but from trusting the Mediator whose mercy covers our shortcomings."
+        ],
+        hi: [
+          "संध्या हर अधूरे कार्य और अनसुलझी चिंता को सामने ले आती है। दाऊद अपनी उपलब्धियों और चिंताओं दोनों को छोड़ देता है क्योंकि विश्राम एक अंगीकार है: जब हम सोते हैं, परमेश्वर संसार को संभालते हैं।",
+          "रात की सच्ची शांति इस दिखावे से नहीं आती कि आज सब त्रुटिहीन था, बल्कि उस मध्यस्थ पर भरोसे से आती है जिसकी दया हमारी कमियों को ढँकती है।"
+        ]
+      },
+      doctrine: {
+        en: "Providence in Reformed confession is not passive foreknowledge, but the active, wise, and fatherly preservation of God over His church and creation.",
+        hi: "रिफॉर्म्ड विश्वास में परमेश्वर की व्यवस्था केवल निष्क्रिय पूर्वज्ञान नहीं, बल्कि अपनी कलीसिया और सृष्टि पर परमेश्वर का सक्रिय और पितृवत् संरक्षण है।"
+      },
+      application: {
+        en: "Close your day with three specific thanksgivings and one honest confession of grace before turning out the light.",
+        hi: "बत्ती बुझाने से पहले तीन विशेष धन्यवादों और अनुग्रह के एक ईमानदार अंगीकार के साथ अपना दिन समाप्त करें।"
+      },
+      reflection: {
+        en: "What unfinished burden from today can I place into God's hands tonight?",
+        hi: "आज के किस अधूरे बोझ को मैं आज रात परमेश्वर के हाथों में सौंप सकता हूँ?"
+      },
+      prayer: {
+        en: "Father, guard my household and quiet my mind in Your covenant peace through this night. Amen.",
+        hi: "पिता, इस रात मेरे परिवार की रक्षा करें और मेरे मन को अपनी वाचा की शांति में स्थिर करें। आमीन।"
+      },
+      authorBio: {
+        en: "John Calvin (1509–1564) was a Reformer in Geneva whose Institutes shaped Reformed worship and doctrine.",
+        hi: "जॉन कैल्विन (1509–1564) जिनेवा के सुधारक थे जिनकी रचनाओं ने रिफॉर्म्ड आराधना और सिद्धांत को गढ़ा।"
       }
     }
   ];
 
-  const ROTATING_AUTHORS = [
-    { en: "John Calvin", hi: "जॉन कैल्विन", bookEn: "INSTITUTES OF THE CHRISTIAN RELIGION", bookHi: "ईसाई धर्म के सिद्धांत" },
-    { en: "John Owen", hi: "जॉन ओवेन", bookEn: "COMMUNION WITH GOD", bookHi: "परमेश्वर के साथ संगति" },
-    { en: "John Bunyan", hi: "जॉन बनियन", bookEn: "THE PILGRIM'S PROGRESS", bookHi: "तीर्थयात्री की यात्रा" },
-    { en: "Thomas Watson", hi: "थॉमस वाटसन", bookEn: "A BODY OF DIVINITY", bookHi: "धर्मशास्त्र का सार" },
-    { en: "J. C. Ryle", hi: "जे. सी. राइल", bookEn: "HOLINESS", bookHi: "पवित्रता" }
-  ];
-
   let devotionsCache = null;
   let devotionsFetchStarted = false;
+  let syncing = false;
+  let timer = null;
 
   function getDayOfYear(date = new Date()) {
     const start = new Date(date.getFullYear(), 0, 0);
@@ -199,9 +256,11 @@
 
   function getLang() {
     try {
-      return localStorage.getItem("crpm_lang") === "hi" ? "hi" : "en";
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === "en" || saved === "hi") return saved;
+      return "hi";
     } catch {
-      return "en";
+      return "hi";
     }
   }
 
@@ -234,7 +293,7 @@
         }
       }
     } catch {
-      // Keep fallback devotions when JSON file is not yet added
+      // Fallback entries remain active
     }
     return devotionsCache;
   }
@@ -246,35 +305,25 @@
         devotionsCache[(dayOfYear - 1) % devotionsCache.length];
       const slotEntry = record && (record[slot] || record.morning || record.evening);
       if (slotEntry) {
-        return { day: Number(record.day) || dayOfYear, ...slotEntry };
+        return { day: Number(record.day) || dayOfYear, slot, ...slotEntry };
       }
     }
-    if (dayOfYear === 4 && slot === "morning") {
-      return FALLBACK_DEVOTIONS[0];
-    }
-    const base = FALLBACK_DEVOTIONS[(dayOfYear + (slot === "evening" ? 1 : 0)) % FALLBACK_DEVOTIONS.length];
-    const author = ROTATING_AUTHORS[(dayOfYear * 2 + (slot === "evening" ? 1 : 0)) % ROTATING_AUTHORS.length];
-    return {
-      ...base,
-      day: dayOfYear,
-      scholar: { en: author.en, hi: author.hi },
-      book: { en: `${author.bookEn} • DAY ${dayOfYear}`, hi: `${author.bookHi} • दिन ${dayOfYear}` }
-    };
+
+    const exact = FULL_DEVOTIONS.find((d) => d.day === dayOfYear && d.slot === slot);
+    if (exact) return exact;
+    if (dayOfYear === 4 && slot === "morning") return FULL_DEVOTIONS[0];
+    return slot === "evening" ? FULL_DEVOTIONS[2] : FULL_DEVOTIONS[1];
   }
 
   function applyDictionaryTranslation() {
     const lang = getLang();
     const map = lang === "hi" ? UI_HI_MAP : UI_EN_MAP;
 
-    document.querySelectorAll("button, a, h1, h2, h3, h4, label, span").forEach((el) => {
+    document.querySelectorAll("button, a, h1, h2, h3, h4, label, span, p").forEach((el) => {
       if (el.id === "crpm-admin-toggle" || el.id === "langToggle") return;
-      if (el.closest("#crpm-editorial-devotion")) return;
       if (el.children.length > 0) return;
-
       const raw = (el.textContent || "").trim();
-      if (!raw) return;
-
-      if (map[raw]) {
+      if (raw && map[raw]) {
         el.textContent = map[raw];
       }
     });
@@ -427,9 +476,7 @@
       }
       return;
     }
-    if (tries < 12) {
-      setTimeout(() => applyGoogleTranslate(lang, tries + 1), 300);
-    }
+    if (tries < 15) setTimeout(() => applyGoogleTranslate(lang, tries + 1), 300);
   }
 
   function loadAndTriggerTranslate(lang) {
@@ -463,8 +510,8 @@
     btn.type = "button";
     btn.className = "notranslate px-2.5 py-1.5 rounded-full bg-white text-slate-900 border border-amber-500/40 text-xs font-semibold";
     btn.addEventListener("click", () => {
-      const next = getLang() === "en" ? "hi" : "en";
-      try { localStorage.setItem("crpm_lang", next); } catch {}
+      const next = getLang() === "hi" ? "en" : "hi";
+      try { localStorage.setItem(LANG_KEY, next); } catch {}
       loadAndTriggerTranslate(next);
       runSync();
     });
@@ -603,9 +650,6 @@
     });
   }
 
-  let syncing = false;
-  let timer = null;
-
   function runSync() {
     if (syncing) return;
     syncing = true;
@@ -614,9 +658,9 @@
       mountAdminToggle();
       removeSevenDayPlan();
       renameBibleQuiz();
+      renderEditorialDevotion();
       applyDictionaryTranslation();
       applyRolePermissions();
-      renderEditorialDevotion();
     } finally {
       syncing = false;
     }
@@ -632,7 +676,9 @@
 
   const obs = new MutationObserver(scheduleSync);
   const boot = () => {
-    loadAndTriggerTranslate(getLang());
+    const lang = getLang();
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    loadAndTriggerTranslate(lang);
     runSync();
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   };
