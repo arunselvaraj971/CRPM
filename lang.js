@@ -1,7 +1,13 @@
-// CRPM All-in-One: Safe Mount (No Loop), Full-Length Devotions, EN/HI Transcript + Audio, Whole-Page Hindi, Admin Lock (Jer29:11)
+// CRPM All-in-One: Safe Mount (No Loop), Full-Length Devotions, EN/HI Transcript + Audio, Whole-Page Hindi, Gmail 1st-Time Gate + Admin Email/Password Lock
 (function () {
   const ADMIN_PIN = "Jer29:11";
+  const ADMIN_EMAIL = "admin@crpm.org"; // Replace with your admin Gmail
+  const ADMIN_PASSWORD = ""; // Optional local fallback; prefer window.CRPM_AUTH_VERIFY (Firebase)
+  const GOOGLE_CLIENT_ID = ""; // Optional: Google OAuth Client ID for GIS sign-in
+
   const ADMIN_KEY = "crpm_is_admin";
+  const ADMIN_USER_KEY = "crpm_admin_user";
+  const GMAIL_VERIFIED_KEY = "crpm_gmail_verified_v1";
   const READ_KEY = "crpm_read_devotions_v1";
   const SLOT_KEY = "crpm_devotion_slot_v1";
   const LANG_KEY = "crpm_lang";
@@ -11,8 +17,6 @@
     en: {
       adminLogin: "Admin Login",
       adminOn: "Admin: ON (Logout)",
-      pinPrompt: "Enter Admin PIN:",
-      pinWrong: "Incorrect Admin PIN.",
       langBtn: "EN -> हिंदी",
       morning: "Morning",
       evening: "Evening",
@@ -32,13 +36,21 @@
       prayer: "Guided Prayer",
       aboutAuthor: "About Today's Author",
       readingSuffix: "READING",
-      onWord: "on"
+      onWord: "on",
+      gmailGateTitle: "First-Time Gmail Verification",
+      gmailGateDesc: "Verify your Gmail once to unlock CRPM on this device.",
+      gmailContinue: "Verify & Continue",
+      gmailInvalid: "Please enter a valid @gmail.com address.",
+      adminModalTitle: "Admin Sign In",
+      adminEmailLabel: "Admin Gmail",
+      adminPassLabel: "Password or PIN",
+      adminSubmit: "Sign In",
+      adminCancel: "Cancel",
+      adminInvalid: "Invalid email, password, or PIN."
     },
     hi: {
       adminLogin: "एडमिन लॉगिन",
       adminOn: "एडमिन: चालू (लॉगआउट)",
-      pinPrompt: "एडमिन पिन दर्ज करें:",
-      pinWrong: "गलत एडमिन पिन।",
       langBtn: "हिंदी -> EN",
       morning: "प्रातः",
       evening: "संध्या",
@@ -58,7 +70,17 @@
       prayer: "निर्देशित प्रार्थना",
       aboutAuthor: "आज के लेखक के बारे में",
       readingSuffix: "पाठ",
-      onWord: "पर"
+      onWord: "पर",
+      gmailGateTitle: "पहली बार Gmail सत्यापन",
+      gmailGateDesc: "इस डिवाइस पर CRPM खोलने के लिए एक बार अपना Gmail सत्यापित करें।",
+      gmailContinue: "सत्यापित करें और आगे बढ़ें",
+      gmailInvalid: "कृपया मान्य @gmail.com पता दर्ज करें।",
+      adminModalTitle: "एडमिन साइन इन",
+      adminEmailLabel: "एडमिन Gmail",
+      adminPassLabel: "पासवर्ड या पिन",
+      adminSubmit: "साइन इन",
+      adminCancel: "रद्द करें",
+      adminInvalid: "अमान्य ईमेल, पासवर्ड या पिन।"
     }
   };
 
@@ -294,6 +316,133 @@
     return localStorage.getItem(ADMIN_KEY) === "true";
   }
 
+  function isGmailVerified() {
+    try {
+      return Boolean(localStorage.getItem(GMAIL_VERIFIED_KEY));
+    } catch {
+      return true;
+    }
+  }
+
+  function mountGmailFirstTimeGate() {
+    if (isGmailVerified() || document.getElementById("crpm-gmail-gate")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "crpm-gmail-gate";
+    overlay.className = "notranslate";
+    overlay.style.cssText =
+      "position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.82);display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    overlay.innerHTML = `
+      <div style="background:#fcfbf7;color:#1f2421;max-width:400px;width:100%;border-radius:20px;padding:24px;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
+        <h3 style="margin:0 0 8px;font-size:20px;">${t("gmailGateTitle")}</h3>
+        <p style="margin:0 0 14px;font-size:14px;line-height:1.5;">${t("gmailGateDesc")}</p>
+        <div id="crpm-gis-btn" style="margin-bottom:12px;"></div>
+        <input id="crpm-gmail-input" type="email" placeholder="name@gmail.com"
+          style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;font-size:14px;" />
+        <button id="crpm-gmail-submit" type="button"
+          style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:#0f172a;color:#fbbf24;font-weight:600;cursor:pointer;">
+          ${t("gmailContinue")}
+        </button>
+        <div id="crpm-gmail-err" style="color:#b91c1c;font-size:13px;margin-top:8px;"></div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    if (GOOGLE_CLIENT_ID && !document.getElementById("crpm-gis-script")) {
+      const s = document.createElement("script");
+      s.id = "crpm-gis-script";
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = () => {
+        if (window.google?.accounts?.id) {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: (resp) => {
+              if (resp?.credential) {
+                localStorage.setItem(GMAIL_VERIFIED_KEY, JSON.stringify({ method: "gis", at: Date.now() }));
+                overlay.remove();
+              }
+            }
+          });
+          window.google.accounts.id.renderButton(document.getElementById("crpm-gis-btn"), {
+            theme: "outline",
+            size: "large",
+            width: 350
+          });
+        }
+      };
+      document.head.appendChild(s);
+    }
+
+    overlay.querySelector("#crpm-gmail-submit")?.addEventListener("click", () => {
+      const email = (overlay.querySelector("#crpm-gmail-input")?.value || "").trim().toLowerCase();
+      const errEl = overlay.querySelector("#crpm-gmail-err");
+      if (!email.endsWith("@gmail.com") || email.length < 11) {
+        if (errEl) errEl.textContent = t("gmailInvalid");
+        return;
+      }
+      localStorage.setItem(GMAIL_VERIFIED_KEY, JSON.stringify({ email, at: Date.now() }));
+      overlay.remove();
+    });
+  }
+
+  function openAdminEmailPasswordModal() {
+    if (document.getElementById("crpm-admin-modal")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "crpm-admin-modal";
+    modal.className = "notranslate";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    modal.innerHTML = `
+      <div style="background:#fcfbf7;color:#1f2421;max-width:380px;width:100%;border-radius:20px;padding:22px;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
+        <h3 style="margin:0 0 12px;font-size:20px;">${t("adminModalTitle")}</h3>
+        <label style="display:block;font-size:13px;margin-bottom:4px;">${t("adminEmailLabel")}</label>
+        <input id="crpm-adm-email" type="email" autocomplete="username" placeholder="${ADMIN_EMAIL}"
+          style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;font-size:14px;" />
+        <label style="display:block;font-size:13px;margin-bottom:4px;">${t("adminPassLabel")}</label>
+        <input id="crpm-adm-pass" type="password" autocomplete="current-password" placeholder="Password or PIN"
+          style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;font-size:14px;" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button id="crpm-adm-cancel" type="button" style="padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">${t("adminCancel")}</button>
+          <button id="crpm-adm-submit" type="button" style="padding:9px 14px;border-radius:10px;border:none;background:#0f172a;color:#fbbf24;font-weight:600;cursor:pointer;">${t("adminSubmit")}</button>
+        </div>
+        <div id="crpm-adm-err" style="color:#b91c1c;font-size:13px;margin-top:8px;"></div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector("#crpm-adm-cancel")?.addEventListener("click", () => modal.remove());
+
+    modal.querySelector("#crpm-adm-submit")?.addEventListener("click", async () => {
+      const email = (modal.querySelector("#crpm-adm-email")?.value || "").trim().toLowerCase();
+      const secret = (modal.querySelector("#crpm-adm-pass")?.value || "").trim();
+      const errEl = modal.querySelector("#crpm-adm-err");
+
+      let ok = false;
+      if (typeof window.CRPM_AUTH_VERIFY === "function") {
+        ok = Boolean(await window.CRPM_AUTH_VERIFY({ email, password: secret }));
+      } else {
+        const emailMatch = email === ADMIN_EMAIL.toLowerCase();
+        const passMatch = (ADMIN_PASSWORD && secret === ADMIN_PASSWORD) || secret === ADMIN_PIN;
+        ok = emailMatch && passMatch;
+      }
+
+      if (!ok) {
+        if (errEl) errEl.textContent = t("adminInvalid");
+        return;
+      }
+
+      localStorage.setItem(ADMIN_KEY, "true");
+      localStorage.setItem(ADMIN_USER_KEY, email);
+      modal.remove();
+      runSync();
+    });
+  }
+
   function ensureDock() {
     let dock = document.getElementById("crpm-controls-dock");
     if (dock) return dock;
@@ -344,16 +493,11 @@
       btn.addEventListener("click", () => {
         if (isAdmin()) {
           localStorage.removeItem(ADMIN_KEY);
+          localStorage.removeItem(ADMIN_USER_KEY);
           runSync();
           return;
         }
-        const pin = prompt(t("pinPrompt"));
-        if (pin !== null && pin.trim() === ADMIN_PIN) {
-          localStorage.setItem(ADMIN_KEY, "true");
-          runSync();
-        } else if (pin !== null) {
-          alert(t("pinWrong"));
-        }
+        openAdminEmailPasswordModal();
       });
     }
 
@@ -437,7 +581,7 @@
 
     document.querySelectorAll("button, a, h1, h2, h3, h4, label, span, p, li, option").forEach((el) => {
       if (el.id === "crpm-admin-toggle" || el.id === "langToggle") return;
-      if (el.closest("#crpm-editorial-devotion") || el.closest("#crpm-controls-dock")) return;
+      if (el.closest("#crpm-editorial-devotion, #crpm-controls-dock, #crpm-gmail-gate, #crpm-admin-modal")) return;
       if (el.children.length > 0) return;
       const raw = (el.textContent || "").trim();
       if (raw && map[raw] && el.textContent !== map[raw]) {
@@ -446,6 +590,7 @@
     });
 
     document.querySelectorAll("input, textarea, select, button, a").forEach((el) => {
+      if (el.closest("#crpm-gmail-gate, #crpm-admin-modal")) return;
       ["placeholder", "title", "aria-label"].forEach((attr) => {
         const val = el.getAttribute(attr);
         if (val && map[val.trim()] && val !== map[val.trim()]) {
@@ -480,7 +625,7 @@
     });
 
     document.querySelectorAll("button, a, label, [role='button']").forEach((el) => {
-      if (el.id === "crpm-admin-toggle" || el.id === "langToggle" || el.closest("#crpm-editorial-devotion") || el.closest("#crpm-controls-dock")) return;
+      if (el.id === "crpm-admin-toggle" || el.id === "langToggle" || el.closest("#crpm-editorial-devotion, #crpm-controls-dock, #crpm-gmail-gate, #crpm-admin-modal")) return;
       if (isPrayerScope(el)) {
         el.classList.remove("hidden");
         if ("disabled" in el) el.disabled = false;
@@ -771,6 +916,7 @@
     syncing = true;
     if (obs) obs.disconnect();
     try {
+      mountGmailFirstTimeGate();
       ensureLangToggle();
       mountAdminToggle();
       removeSevenDayPlan();
@@ -801,7 +947,7 @@
       return (
         tNode.id === "crpm-editorial-devotion" ||
         tNode.id === "crpm-controls-dock" ||
-        tNode.closest("#crpm-editorial-devotion, #crpm-controls-dock, #google_translate_element")
+        tNode.closest("#crpm-editorial-devotion, #crpm-controls-dock, #crpm-gmail-gate, #crpm-admin-modal, #google_translate_element")
       );
     });
     if (!onlyOwn) scheduleSync();
