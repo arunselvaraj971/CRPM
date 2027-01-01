@@ -1,4 +1,4 @@
-// CRPM All-in-One: Full-Length Editorial Devotions, 365-Day JSON Hook, Full Hindi, Admin Lock (Jer29:11) & Prayer-Only Access
+// CRPM All-in-One: Full-Length Devotions, Full EN/HI Transcript + Audio, Whole-Page Hindi Sync, Admin Lock (Jer29:11) & Prayer-Only Access
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_KEY = "crpm_is_admin";
@@ -17,6 +17,11 @@
       morning: "Morning",
       evening: "Evening",
       listen: "Listen",
+      stopListen: "Stop",
+      transcript: "Full Transcript",
+      hideTranscript: "Hide Transcript",
+      copyTranscript: "Copy Transcript",
+      copied: "Copied",
       practiceCatechism: "Practice Catechism",
       markRead: "Mark Read",
       read: "Read",
@@ -38,6 +43,11 @@
       morning: "प्रातः",
       evening: "संध्या",
       listen: "सुनें",
+      stopListen: "रोकें",
+      transcript: "पूरा transcript (पाठ)",
+      hideTranscript: "पाठ छिपाएँ",
+      copyTranscript: "पाठ कॉपी करें",
+      copied: "कॉपी हो गया",
       practiceCatechism: "धर्मशिक्षा अभ्यास",
       markRead: "पढ़ा हुआ चिह्नित करें",
       read: "पढ़ा गया",
@@ -244,6 +254,8 @@
 
   let devotionsCache = null;
   let devotionsFetchStarted = false;
+  let transcriptOpen = false;
+  let speaking = false;
   let syncing = false;
   let timer = null;
 
@@ -270,11 +282,11 @@
     return (I18N[lang] && I18N[lang][key]) || I18N.en[key];
   }
 
-  function pick(obj) {
+  function pick(obj, forceLang) {
     if (!obj) return "";
     if (typeof obj === "string") return obj;
-    const lang = getLang();
-    return obj[lang] || obj.en || "";
+    const lang = forceLang || getLang();
+    return obj[lang] || obj.en || obj.hi || "";
   }
 
   function isAdmin() {
@@ -294,7 +306,7 @@
         }
       }
     } catch {
-      // Keep full-length fallback devotions active
+      // Fallback devotions remain active
     }
     return devotionsCache;
   }
@@ -315,17 +327,53 @@
     return slot === "evening" ? FULL_DEVOTIONS[2] : FULL_DEVOTIONS[1];
   }
 
-  function applyDictionaryTranslation() {
+  function buildTranscriptText(entry, lang) {
+    const expo = entry.exposition?.[lang] || entry.exposition?.en || entry.exposition || [];
+    const expoList = Array.isArray(expo) ? expo : [expo];
+    return [
+      `${pick(entry.title, lang)} — ${pick(entry.scriptureRef, lang)} (${pick(entry.scholar, lang)})`,
+      `"${pick(entry.quote, lang)}"`,
+      "",
+      `${I18N[lang].exposition}:`,
+      ...expoList,
+      "",
+      `${I18N[lang].doctrine}:`,
+      pick(entry.doctrine, lang),
+      "",
+      `${I18N[lang].application}:`,
+      pick(entry.application, lang),
+      "",
+      `${I18N[lang].reflection}:`,
+      pick(entry.reflection, lang),
+      "",
+      `${I18N[lang].prayer}:`,
+      pick(entry.prayer, lang)
+    ].join("\n");
+  }
+
+  function applyWholePageTranslation() {
     const lang = getLang();
     const map = lang === "hi" ? UI_HI_MAP : UI_EN_MAP;
 
-    document.querySelectorAll("button, a, h1, h2, h3, h4, label, span, p").forEach((el) => {
+    // 1. Leaf elements
+    document.querySelectorAll("button, a, h1, h2, h3, h4, label, span, p, li, option").forEach((el) => {
       if (el.id === "crpm-admin-toggle" || el.id === "langToggle") return;
+      if (el.closest("#crpm-editorial-devotion")) return;
       if (el.children.length > 0) return;
       const raw = (el.textContent || "").trim();
       if (raw && map[raw]) {
         el.textContent = map[raw];
       }
+    });
+
+    // 2. Placeholders, titles, and aria-labels across the whole page
+    document.querySelectorAll("input, textarea, select, button, a").forEach((el) => {
+      ["placeholder", "title", "aria-label"].forEach((attr) => {
+        const val = el.getAttribute(attr);
+        if (val && map[val.trim()]) {
+          el.setAttribute(attr, map[val.trim()]);
+        }
+      });
     });
   }
 
@@ -357,47 +405,4 @@
       if (el.id === "crpm-admin-toggle" || el.id === "langToggle" || el.closest("#crpm-editorial-devotion")) return;
       if (isPrayerScope(el)) {
         el.classList.remove("hidden");
-        if ("disabled" in el) el.disabled = false;
-        return;
-      }
-      const txt = (el.textContent || "").trim().toLowerCase();
-      const restricted = [
-        "add photo", "upload or paste link", "remove", "delete",
-        "add devotion", "add upcoming event", "add event", "add announcement", "add calendar",
-        "फ़ोटो जोड़ें", "अपलोड करें या लिंक पेस्ट करें", "हटाएँ", "मिटाएँ",
-        "घोषणा जोड़ें", "कैलेंडर जोड़ें", "कार्यक्रम जोड़ें", "भक्ति-वचन जोड़ें"
-      ].some((p) => txt === p || txt.includes(p));
-      if (restricted) {
-        el.classList.toggle("hidden", !admin);
-        if ("disabled" in el) el.disabled = !admin;
-      }
-    });
-
-    const adminBtn = document.getElementById("crpm-admin-toggle");
-    if (adminBtn) adminBtn.textContent = admin ? t("adminOn") : t("adminLogin");
-    const langBtn = document.getElementById("langToggle");
-    if (langBtn) langBtn.textContent = t("langBtn");
-  }
-
-  function mountAdminToggle() {
-    if (document.getElementById("crpm-admin-toggle")) return;
-    const btn = document.createElement("button");
-    btn.id = "crpm-admin-toggle";
-    btn.type = "button";
-    btn.className = "notranslate px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-500/60 bg-slate-900 text-amber-300 shadow";
-    btn.addEventListener("click", () => {
-      if (isAdmin()) {
-        localStorage.removeItem(ADMIN_KEY);
-        runSync();
-        return;
-      }
-      const pin = prompt(t("pinPrompt"));
-      if (pin !== null && pin.trim() === ADMIN_PIN) {
-        localStorage.setItem(ADMIN_KEY, "true");
-        runSync();
-      } else if (pin !== null) {
-        alert(t("pinWrong"));
-      }
-    });
-
-    const desktopNav 
+        if ("disabled" in el) el.disabled =
