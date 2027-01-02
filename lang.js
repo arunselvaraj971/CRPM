@@ -1,13 +1,13 @@
 // CRPM All-in-One v2: Safe Mount (No Loop), Single-Day Devotion Lock, Full Length EN/HI + Audio/Transcript,
-// Whole-Page Hindi, Gmail 1st-Time Gate (Passcode: 2027) + Admin Email/Password Lock (admin@crpm.org / Jer29:11),
+// Whole-Page Hindi, Gmail 1st-Time Gate + Admin Email/Password Lock (admin@crpm.org / Jer29:11),
 // Prayer Request Scope, Separate Announcements/Calendar/Photos Toggles, No Members Tab,
-// Devotional Quizzes w/ Difficulty Levels, Daily Rotating Did You Know? (Replacing Sola Room)
+// Devotional Quizzes w/ Difficulty Levels, Did You Know? (Replacing Sola Room)
 (function () {
   const ADMIN_PIN = "Jer29:11";
   const ADMIN_EMAIL = "admin@crpm.org";
   const ADMIN_PASSWORD = ""; // Optional local fallback; prefer window.CRPM_AUTH_VERIFY (Firebase)
   const GOOGLE_CLIENT_ID = ""; // Optional: Google OAuth Client ID for GIS sign-in
-  const REG_PASSCODE = "2027"; // One-time registration passcode
+  const REG_PASSCODE = "2027";
 
   const ADMIN_KEY = "crpm_is_admin";
   const ADMIN_USER_KEY = "crpm_admin_user";
@@ -44,9 +44,7 @@
       onWord: "on",
       todayOnlyNote: "Today's locked devotion — changes automatically each day.",
       gmailGateTitle: "First-Time Gmail Verification",
-      gmailGateDesc: "Verify your Gmail and enter the registration passcode once to unlock CRPM on this device.",
-      gmailPassPh: "Passcode (e.g., 2027)",
-      gmailPassInvalid: "Invalid passcode. Please enter the correct passcode.",
+      gmailGateDesc: "Verify your Gmail once to unlock CRPM on this device.",
       gmailContinue: "Verify & Continue",
       gmailInvalid: "Please enter a valid @gmail.com address.",
       adminModalTitle: "Admin Sign In",
@@ -101,9 +99,7 @@
       onWord: "पर",
       todayOnlyNote: "आज का निर्धारित भक्ति-वचन — प्रतिदिन स्वतः बदलता है।",
       gmailGateTitle: "पहली बार Gmail सत्यापन",
-      gmailGateDesc: "इस डिवाइस पर CRPM खोलने के लिए अपना Gmail और पंजीकरण पासकोड दर्ज करें।",
-      gmailPassPh: "पासकोड दर्ज करें",
-      gmailPassInvalid: "अमान्य पासकोड। कृपया सही पासकोड दर्ज करें।",
+      gmailGateDesc: "इस डिवाइस पर CRPM खोलने के लिए एक बार अपना Gmail सत्यापित करें।",
       gmailContinue: "सत्यापित करें और आगे बढ़ें",
       gmailInvalid: "कृपया मान्य @gmail.com पता दर्ज करें।",
       adminModalTitle: "एडमिन साइन इन",
@@ -280,77 +276,4 @@
       },
       authorBio: {
         en: "John Calvin (1509–1564) was a Reformer in Geneva whose Institutes shaped Reformed worship and doctrine.",
-        hi: "जॉन कैल्विन (1509–1564) जिनेवा के सुधारक थे जिनकी रचनाओं ने रिफॉर्म्ड आराधना और सिद्धांत को गढ़ा।"
-      }
-    },
-    {
-      day: 4,
-      slot: "morning",
-      scholar: { en: "Jonathan Edwards", hi: "जोनाथन एडवर्ड्स" },
-      book: { en: "RELIGIOUS AFFECTIONS (1746, THEMATIC EXPOSITION)", hi: "रिलीजियस अफेक्शन्स (1746, विषयगत व्याख्या)" },
-      title: { en: "True Affections for Christ", hi: "मसीह के प्रति सच्चे आत्मिक भाव" },
-      scriptureRef: { en: "1 PETER 1:8", hi: "1 पतरस 1:8" },
-      quote: {
-        en: "Though you have not seen him, you love him... you rejoice with joy that is inexpressible.",
-        hi: "यद्यपि तुम ने उसका दर्शन नहीं किया, तौभी उससे प्रेम रखते हो... और अवर्णनीय और महिमा से भरा आनन्द मनाते हो।"
-      },
-      heroImage: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80",
-      exposition: {
-        en: [
-          "Peter writes to scattered believers enduring social hardship and fiery trials. Though none of them had walked beside Jesus in Galilee or touched His risen hands, their faith produced genuine love for an unseen Savior and steady joy.",
-          "Notice that Scripture does not treat Christian devotion as a fragile memory of past sight. The Spirit unites believers to the exalted Christ so deeply that His beauty captivates the mind and keeps hope alive."
-        ],
-        hi: [
-          "पतरस उन तितर-बितर विश्वासियों को लिखता है जो सामाजिक कठिनाइयों और अग्निमय परीक्षाओं को सह रहे हैं। फिर भी उनमें सच्चा प्रेम और स्थिर आनन्द है।",
-          "धर्मशास्त्र मसीही भक्ति को अतीत के दर्शन की केवल स्मृति नहीं मानता। आत्मा विश्वासियों को महिमामय मसीह से जोड़ता है।"
-        ]
-      },
-      doctrine: {
-        en: "Edwards argued that true religion consists largely in holy affections—mind and heart united in admiring, trusting, and cherishing God's holiness and grace.",
-        hi: "एडवर्ड्स ने तर्क दिया कि सच्चा धर्म पवित्र आत्मिक भावों में निहित है—मन और हृदय का एक होना।"
-      },
-      application: {
-        en: "Linger over one attribute of Jesus before rushing into daily tasks so obedience flows from delight.",
-        hi: "दैनिक कार्यों में दौड़ने से पहले यीशु के एक गुण पर मनन करें ताकि आज्ञाकारिता आनन्द से निकले।"
-      },
-      reflection: {
-        en: "What truth about Christ's beauty or mercy can you meditate on until duty turns into sincere delight?",
-        hi: "मसीह की सुंदरता या दया के किस सत्य पर आप आज मनन कर सकते हैं?"
-      },
-      prayer: {
-        en: "Lord of Glory, guard my soul from both cold routine and fleeting emotion. Kindle steady love for You. Amen.",
-        hi: "हे महिमा के प्रभु, मेरे प्राण को रूखी दिनचर्या और क्षणिक भावना से बचाए रख। आमीन।"
-      },
-      authorBio: {
-        en: "Jonathan Edwards (1703–1758) was a Reformed pastor and theologian of the First Great Awakening.",
-        hi: "जोनाथन एडवर्ड्स (1703–1758) एक रिफॉर्म्ड पास्टर और धर्मशास्त्री थे।"
-      }
-    }
-  ];
-
-  const DEFAULT_FACTS = [
-    {
-      id: "fact-1",
-      category: { en: "Reformer", hi: "सुधारक" },
-      title: { en: "John Calvin & Geneva's Catechism", hi: "जॉन कैल्विन और जिनेवा की धर्मशिक्षा" },
-      body: {
-        en: "John Calvin wrote the Geneva Catechism (1542) primarily to teach congregations why worship belongs to God alone and how Scripture shapes everyday household life.",
-        hi: "जॉन कैल्विन ने जिनेवा धर्मशिक्षा (1542) इसलिए लिखी ताकि कलीसिया समझ सके कि आराधना केवल परमेश्वर की है और शास्त्र दैनिक जीवन को गढ़ता है।"
-      }
-    },
-    {
-      id: "fact-2",
-      category: { en: "Verse Meaning", hi: "वचन का अर्थ" },
-      title: { en: "What 'Soli Deo Gloria' Means in Romans 11:36", hi: "रोमियों 11:36 में 'सोलि डीओ ग्लोरिया' का अर्थ" },
-      body: {
-        en: "In Greek, 'ex autou, di autou, eis auton' means from Him (source), through Him (sustainer), and to Him (goal)—leaving no room for human boasting.",
-        hi: "यूनानी में 'एक्स औतू, दि औतू, ईस औतोन' का अर्थ है उसी से, उसी के द्वारा और उसी के लिए—जिससे मानवीय घमंड का कोई स्थान नहीं रहता।"
-      }
-    },
-    {
-      id: "fact-3",
-      category: { en: "Fact", hi: "तथ्य" },
-      title: { en: "Why Psalms Were Sung in Reformed Churches", hi: "रिफॉर्म्ड कलीसियाओं में भजन संहिता क्यों गाई जाती थी" },
-      body: {
-        en: "Early Reformers encouraged congregational psalm singing so believers could memorize theology, lament honestly, and praise God together without a choir barrier.",
-        hi: "प्रारंभिक सुधारकों ने सामूहिक भजन गायन को प्रोत्साहन दिया ताकि विश्वासी सरलता से धर्मशास्त्र याद रख सकें और
+        hi: "जॉन कैल्विन (1509
